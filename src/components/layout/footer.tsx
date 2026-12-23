@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
+import { FooterSection } from "./footer-section";
 
 export async function Footer() {
   const t = await getTranslations("footer");
@@ -8,9 +9,9 @@ export async function Footer() {
   return (
     <footer className="border-t border-[var(--card-border)] bg-[var(--background)] mt-auto">
       <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-0 sm:gap-8">
           {/* Brand */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 pb-4 sm:pb-0">
             <div className="flex items-center gap-2">
               <img src="/icon.png" alt="GameMate" className="h-7 w-7 rounded-full" />
               <span className="font-semibold text-white">GameMate</span>
@@ -19,8 +20,7 @@ export async function Footer() {
           </div>
 
           {/* Juegos y guías: enlazan las páginas que queremos posicionar */}
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-semibold text-[var(--foreground)] mb-1">{t("games")}</p>
+          <FooterSection title={t("games")}>
             <Link href="/minecraft" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Minecraft</Link>
             <Link href="/league-of-legends" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">League of Legends</Link>
             <Link href="/league-of-legends/buscar-duo" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Buscar duo LoL</Link>
@@ -29,13 +29,10 @@ export async function Footer() {
             <Link href="/ver-series-y-anime" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Ver series y anime</Link>
             <Link href="/juegos-fanmade" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Juegos fanmade</Link>
             <Link href="/guias" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">{t("guides")}</Link>
-          </div>
+          </FooterSection>
 
           {/* Links principales */}
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-semibold text-[var(--foreground)] mb-1">
-              {t("platform")}
-            </p>
+          <FooterSection title={t("platform")}>
             <Link href="/que-es-gamemate" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">
               {t("about")}
             </Link>
@@ -51,13 +48,10 @@ export async function Footer() {
             <Link href="/suggestions" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">
               {t("suggestions")}
             </Link>
-          </div>
+          </FooterSection>
 
           {/* Legal */}
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-semibold text-[var(--foreground)] mb-1">
-              {t("legal")}
-            </p>
+          <FooterSection title={t("legal")}>
             <Link href="/terms" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">
               {t("terms")}
             </Link>
@@ -70,7 +64,7 @@ export async function Footer() {
             <Link href="/legal" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">
               {t("legalNotice")}
             </Link>
-          </div>
+          </FooterSection>
         </div>
 
         <div className="border-t border-[var(--card-border)] mt-6 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">

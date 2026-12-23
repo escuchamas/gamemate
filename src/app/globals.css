@@ -697,3 +697,17 @@ a.side-row:hover, .side-row--friend:hover { background: var(--muted); }
 .hero-timer b { font-size: 1.125rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
 .hero--featured { border-color: color-mix(in srgb, #f59e0b 50%, var(--card-border)); box-shadow: 0 20px 50px -20px rgba(245,158,11,.45); }
 .hero--featured .hero-kicker { color: #fbbf24; }
+
+/* Pie: desplegables en móvil, columnas abiertas desde 640px */
+.ft-sec { border-top: 1px solid var(--card-border); }
+.ft-sum { display: flex; align-items: center; justify-content: space-between; padding: 14px 2px; font-size: .9rem; font-weight: 600; color: var(--foreground); cursor: pointer; list-style: none; }
+.ft-sum::-webkit-details-marker { display: none; }
+.ft-chev { color: var(--muted-foreground); transition: transform .2s; }
+.ft-sec[open] .ft-chev { transform: rotate(180deg); }
+.ft-links { display: flex; flex-direction: column; gap: 10px; padding: 0 2px 16px; }
+@media (min-width: 640px) {
+  .ft-sec { border-top: 0; }
+  .ft-sum { padding: 0 0 4px; font-size: .875rem; cursor: default; pointer-events: none; }
+  .ft-chev { display: none; }
+  .ft-links { gap: 8px; padding: 0; }
+}
