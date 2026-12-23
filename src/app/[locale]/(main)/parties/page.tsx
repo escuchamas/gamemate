@@ -10,7 +10,7 @@ import { getTranslations } from "next-intl/server";
 import type { Game, SkillLevel } from "@/generated/prisma/client";
 import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
-import { Layers } from "lucide-react";
+import { Heart } from "lucide-react";
 import { isOfficialHost } from "@/lib/admin";
 import { isValidSchedule } from "@/lib/schedule";
 import { ProfileCompletion } from "@/components/profile/profile-completion";
@@ -106,26 +106,28 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
   const completion = await getCompletionSteps(session.user.id);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <ProfileCompletion steps={completion} />
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-white">{t("title")}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-white whitespace-nowrap">{t("title")}</h1>
         <div className="flex items-center gap-2">
-          <Link href="/descubrir" className="discover-btn">
-            <Layers className="w-4 h-4" aria-hidden /> Descubrir
+          <Link href="/descubrir" className="disc-fun" title="Desliza parties: derecha para apuntarte, izquierda para pasar">
+            <span className="disc-fun-cards" aria-hidden><span /><span /><span><Heart className="disc-heart" /></span></span>
+            Descubrir
           </Link>
-          <Link href="/parties/new">
+          {/* En móvil ya está el botón + de la barra inferior */}
+          <Link href="/parties/new" className="hidden sm:block">
             <Button size="sm">{t("createButton")}</Button>
           </Link>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-[var(--muted)] rounded-xl p-1 w-fit">
+      <div className="grid grid-cols-2 sm:flex gap-1 bg-[var(--muted)] rounded-xl p-1 sm:w-fit">
         <Link
           href="/parties"
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium text-center transition-all ${
             !isMine ? "bg-[var(--card)] text-white shadow-sm" : "text-[var(--muted-foreground)] hover:text-white"
           }`}
         >
@@ -133,7 +135,7 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
         </Link>
         <Link
           href="/parties?tab=mine"
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium text-center transition-all ${
             isMine ? "bg-[var(--card)] text-white shadow-sm" : "text-[var(--muted-foreground)] hover:text-white"
           }`}
         >
