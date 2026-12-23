@@ -60,6 +60,9 @@ export async function Navbar() {
           </NavLink>
           {session && (
             <>
+              <NavLink href="/descubrir">
+                Descubrir
+              </NavLink>
               <NavLink href="/parties/new">
                 {t("createParty")}
               </NavLink>

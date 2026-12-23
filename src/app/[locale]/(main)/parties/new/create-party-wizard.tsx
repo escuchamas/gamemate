@@ -72,15 +72,19 @@ const WATCH_LEVEL_LABELS: Record<SkillLevel, string> = {
   EXPERT: "Fan del lore",
 };
 
-function buildSteps(game: Game | ""): string[] {
-  if (!game) return ["game"];
-  if (game === "MINECRAFT") return ["game", "name", "description", "mc_version", "skill", "players", "language", "mods", "rules", "summary"];
-  if (game === "PROJECT_ZOMBOID") return ["game", "name", "description", "skill", "players", "language", "mods", "rules", "summary"];
-  if (game === "LEAGUE_OF_LEGENDS") return ["game", "name", "description", "lol_roles", "lol_ranks", "skill", "players", "language", "rules", "summary"];
-  if (game === "POKEMON") return ["game", "pkm_mode", "pkm_game", "name", "description", "skill", "players", "language", "rules", "summary"];
-  if (game === "WATCH") return ["game", "watch_kind", "watch_search", "watch_pace", "name", "description", "skill", "players", "language", "rules", "summary"];
-  if (game === "OTHER") return ["game", "game_label", "name", "description", "skill", "players", "language", "rules", "summary"];
-  return ["game"];
+type Category = "" | "PLAY" | "WATCH";
+
+function buildSteps(category: Category, game: Game | ""): string[] {
+  if (!category) return ["category"];
+  if (category === "WATCH") return ["category", "watch_kind", "watch_search", "watch_pace", "name", "description", "skill", "players", "language", "rules", "summary"];
+  const rest: Partial<Record<Game, string[]>> = {
+    MINECRAFT: ["name", "description", "mc_version", "skill", "players", "language", "mods", "rules", "summary"],
+    PROJECT_ZOMBOID: ["name", "description", "skill", "players", "language", "mods", "rules", "summary"],
+    LEAGUE_OF_LEGENDS: ["name", "description", "lol_roles", "lol_ranks", "skill", "players", "language", "rules", "summary"],
+    POKEMON: ["pkm_mode", "pkm_game", "name", "description", "skill", "players", "language", "rules", "summary"],
+    OTHER: ["game_label", "name", "description", "skill", "players", "language", "rules", "summary"],
+  };
+  return ["category", "game", ...((game && rest[game]) || [])];
 }
 
 export function CreatePartyWizard() {
@@ -98,7 +102,8 @@ export function CreatePartyWizard() {
   const [submitting, setSubmitting] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const steps = buildSteps(data.game);
+  const [category, setCategory] = useState<Category>("");
+  const steps = buildSteps(category, data.game);
   const currentStep = steps[step];
   const progress = steps.length > 1 ? (step / (steps.length - 1)) * 100 : 0;
 
@@ -114,6 +119,7 @@ export function CreatePartyWizard() {
   function next() {
     setError("");
     // Validation per step
+    if (currentStep === "category" && !category) { setError("Elige qué tipo de party quieres crear."); return; }
     if (currentStep === "game" && !data.game) { setError("Selecciona un juego para continuar."); return; }
     if (currentStep === "game_label" && !data.gameLabel.trim()) { setError("Escribe el nombre del juego."); return; }
     if (currentStep === "pkm_mode" && !data.pokemonMode) { setError("Elige una modalidad."); return; }
@@ -177,6 +183,43 @@ export function CreatePartyWizard() {
       {/* Step content */}
       <div className={`transition-all duration-160 ${slideClass}`}>
 
+        {/* CATEGORY */}
+        {currentStep === "category" && (
+          <div className="flex flex-col gap-5">
+            <div>
+              <h2 className="text-2xl font-bold text-white">¿Qué tipo de party quieres crear?</h2>
+              <p className="text-sm text-[var(--muted-foreground)] mt-1">Así te enseñamos solo lo que necesitas.</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {([
+                { value: "PLAY", title: "Jugar", desc: "Busca compañeros para Minecraft, LoL, Pokémon y más", art: ["MINECRAFT", "LEAGUE_OF_LEGENDS", "POKEMON"] },
+                { value: "WATCH", title: "Ver en grupo", desc: "Series o anime a la vez, comentando cada capítulo", art: ["WATCH"] },
+              ] as const).map((c) => (
+                <button
+                  key={c.value}
+                  type="button"
+                  onClick={() => {
+                    if (category !== c.value) {
+                      setCategory(c.value);
+                      set("selectedRules", []);
+                      set("game", c.value === "WATCH" ? "WATCH" : "");
+                      if (c.value === "WATCH") set("maxPlayers", 4);
+                    }
+                    go("forward");
+                  }}
+                  className={`wz-cat ${category === c.value ? "wz-cat--on" : ""}`}
+                >
+                  <span className="wz-cat-art" aria-hidden>
+                    {c.art.map((g, i) => <GameIcon key={g} game={g} size="lg" className={i ? "-ml-5 ring-2 ring-[var(--card)]" : ""} />)}
+                  </span>
+                  <span className="text-lg font-bold text-white">{c.title}</span>
+                  <span className="text-xs text-[var(--muted-foreground)]">{c.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* GAME */}
         {currentStep === "game" && (
           <div className="flex flex-col gap-5">
@@ -185,7 +228,7 @@ export function CreatePartyWizard() {
               <p className="text-sm text-[var(--muted-foreground)] mt-1">Elige uno y personalizamos el resto.</p>
             </div>
             <div className="flex flex-col gap-3">
-              {GAME_OPTIONS.map((g) => (
+              {GAME_OPTIONS.filter((g) => g.value !== "WATCH").map((g) => (
                 <button
                   key={g.value}
                   type="button"
@@ -779,7 +822,7 @@ export function CreatePartyWizard() {
           </button>
         )}
 
-        {currentStep !== "game" && currentStep !== "mc_version" && currentStep !== "watch_kind" && currentStep !== "skill" && currentStep !== "language" && (
+        {currentStep !== "category" && currentStep !== "game" && currentStep !== "mc_version" && currentStep !== "watch_kind" && currentStep !== "skill" && currentStep !== "language" && (
           <div className="flex-1" />
         )}
 
@@ -794,7 +837,7 @@ export function CreatePartyWizard() {
           </button>
         )}
 
-        {currentStep !== "game" && currentStep !== "mc_version" && currentStep !== "watch_kind" && currentStep !== "skill" && currentStep !== "language" && (
+        {currentStep !== "category" && currentStep !== "game" && currentStep !== "mc_version" && currentStep !== "watch_kind" && currentStep !== "skill" && currentStep !== "language" && (
           <button
             type="button"
             onClick={next}

@@ -10,6 +10,7 @@ import { getTranslations } from "next-intl/server";
 import type { Game, SkillLevel } from "@/generated/prisma/client";
 import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
+import { Layers } from "lucide-react";
 import { ProfileCompletion } from "@/components/profile/profile-completion";
 import { getCompletionSteps } from "@/lib/profile-completion";
 
@@ -105,9 +106,14 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-white">{t("title")}</h1>
-        <Link href="/parties/new">
-          <Button size="sm">{t("createButton")}</Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/descubrir" className="discover-btn">
+            <Layers className="w-4 h-4" aria-hidden /> Descubrir
+          </Link>
+          <Link href="/parties/new">
+            <Button size="sm">{t("createButton")}</Button>
+          </Link>
+        </div>
       </div>
 
       {/* Tabs */}
