@@ -7,6 +7,7 @@ import { signOutAction } from "@/actions/auth";
 import { Avatar } from "@/components/ui/avatar";
 import { LocaleSwitcher } from "./locale-switcher";
 import { useTranslations } from "next-intl";
+import { Gamepad2, Server, PlusCircle, History, Users, Bell, Lightbulb, Mail, Shield } from "lucide-react";
 
 interface Props {
   isLoggedIn: boolean;
@@ -105,28 +106,28 @@ export function MobileMenu({
 
             {/* Nav links */}
             <nav className="flex flex-col gap-1 px-3 py-4 flex-1 overflow-y-auto">
-              <NavLink href="/parties" onClick={close}>🎮 {t("parties")}</NavLink>
-              <NavLink href="/servers" onClick={close}>🖥️ Servidores</NavLink>
+              <NavLink href="/parties" onClick={close}><Gamepad2 className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> {t("parties")}</NavLink>
+              <NavLink href="/servers" onClick={close}><Server className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> Servidores</NavLink>
 
               {isLoggedIn && (
                 <>
-                  <NavLink href="/parties/new" onClick={close}>✨ {t("createParty")}</NavLink>
-                  <NavLink href="/history" onClick={close}>📋 {t("history")}</NavLink>
+                  <NavLink href="/parties/new" onClick={close}><PlusCircle className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> {t("createParty")}</NavLink>
+                  <NavLink href="/history" onClick={close}><History className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> {t("history")}</NavLink>
                   <NavLink href="/friends" onClick={close} badge={pendingFriendRequests}>
-                    👥 {t("friends")}
+                    <Users className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> {t("friends")}
                   </NavLink>
                   <NavLink href="/notifications" onClick={close} badge={unreadNotifications}>
-                    🔔 {t("notifications")}
+                    <Bell className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> {t("notifications")}
                   </NavLink>
                 </>
               )}
 
-              <NavLink href="/suggestions" onClick={close}>💡 {t("suggestions")}</NavLink>
-              <NavLink href="/contact" onClick={close}>✉️ {t("contact")}</NavLink>
+              <NavLink href="/suggestions" onClick={close}><Lightbulb className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> {t("suggestions")}</NavLink>
+              <NavLink href="/contact" onClick={close}><Mail className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> {t("contact")}</NavLink>
 
               {isAdmin && (
                 <NavLink href="/admin" onClick={close}>
-                  <span className="text-orange-400">⚙️ Admin</span>
+                  <span className="text-orange-400 inline-flex items-center gap-2"><Shield className="w-4 h-4" aria-hidden /> Admin</span>
                 </NavLink>
               )}
             </nav>
