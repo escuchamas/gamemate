@@ -77,6 +77,10 @@ import { JoinRequestsPanel } from "./join-requests-panel";
 import { KickVotePanel } from "./kick-vote-panel";
 import { resolveExpiredKickProposalsAction } from "@/actions/party";
 import { RatePlayerButton } from "./rate-player-button";
+import { AttendancePanel } from "./attendance-panel";
+import { XP_RULES } from "@/lib/xp";
+import { getStaff } from "@/lib/staff";
+import { recentSessionDates } from "@/lib/schedule";
 import type { PartyStatus } from "@/generated/prisma/client";
 import { GameIcon } from "@/components/game-icon";
 import { CalendarClock, CalendarPlus } from "lucide-react";
@@ -166,6 +170,15 @@ export default async function PartyPage({ params }: PartyPageProps) {
     : [];
   const ratingByUser = Object.fromEntries(myRatings.map((r) => [r.ratedId, r]));
   const isLeader = session ? party.creatorId === session.user.id : false;
+  // Parties semanales: el dueño marca quién estuvo en cada sesión (da la experiencia)
+  const staff = session && isValidSchedule(party.weeklyDay, party.weeklyTime) ? await getStaff() : null;
+  const attendance = staff?.owner ? await (async () => {
+    const dates = recentSessionDates(party.weeklyDay!);
+    const rows = await prisma.eventAttendance.findMany({ where: { partyId: party.id, sessionDate: { in: dates } }, select: { userId: true, sessionDate: true } });
+    const byDate: Record<string, string[]> = {};
+    for (const r of rows) (byDate[r.sessionDate] ??= []).push(r.userId);
+    return { dates, byDate, xp: XP_RULES.played + XP_RULES.official, members: party.members.map((m) => ({ id: m.user.id, name: m.user.name ?? m.user.username ?? "?" })) };
+  })() : null;
   const hasPendingRequest = session
     ? joinRequests.some((r) => r.userId === session.user.id)
     : false;
@@ -241,6 +254,8 @@ export default async function PartyPage({ params }: PartyPageProps) {
               </div>
             );
           })()}
+
+          {attendance && <AttendancePanel partyId={party.id} {...attendance} />}
 
           {party.description && (
             <p className="text-sm text-[var(--muted-foreground)] mb-4">

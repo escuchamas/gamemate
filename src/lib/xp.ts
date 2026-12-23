@@ -1,6 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { isOfficialHost } from "@/lib/admin";
-import { isValidSchedule } from "@/lib/schedule";
 
 // Experiencia calculada a partir de lo que ya hay en la base de datos (sin tablas nuevas).
 // Regla principal: la experiencia llega cuando el líder cierra la party y se da por completada.
@@ -11,7 +9,7 @@ const DEMO = "@gamemate-demo.fake";
 export const XP_RULES = {
   played: 50, // party completada (cerrada por el líder) con al menos 2 personas
   hostedFull: 30, // extra si eras el anfitrión, se llenó y la completasteis
-  official: 40, // evento oficial (quedada semanal de GameMate)
+  official: 40, // extra por cada sesión de evento a la que el dueño confirma que asististe
   perStar: 5, // cada estrella de las valoraciones buenas (3★ o más); las malas no restan, pero tampoco suman
   badge: 100, // badge verificado por la comunidad
   achievement: 50, // logro desbloqueado
@@ -54,7 +52,7 @@ export async function getXp(ids: string[]): Promise<Map<string, XpInfo>> {
   const uniq = [...new Set(ids)].filter(Boolean);
   if (!uniq.length) return out;
 
-  const [memberships, ratings, goodRatings, badges, founders] = await Promise.all([
+  const [memberships, ratings, goodRatings, badges, founders, attendance] = await Promise.all([
     prisma.partyMember.findMany({
       where: { userId: { in: uniq } },
       select: { userId: true, joinedAt: true, party: { select: { creatorId: true, maxPlayers: true, status: true, closedAt: true, closedByStaff: true, weeklyDay: true, weeklyTime: true, creator: { select: { email: true } }, _count: { select: { members: true } } } } },
@@ -63,7 +61,10 @@ export async function getXp(ids: string[]): Promise<Map<string, XpInfo>> {
     prisma.rating.groupBy({ by: ["ratedId"], where: { ratedId: { in: uniq }, overallRating: { gte: 3 } }, _sum: { overallRating: true } }),
     prisma.userBadge.groupBy({ by: ["userId"], where: { userId: { in: uniq } }, _count: { _all: true } }),
     prisma.user.findMany({ where: { email: { not: { endsWith: DEMO } } }, orderBy: { createdAt: "asc" }, take: 100, select: { id: true } }),
+    // Parties semanales: no se cierran; cuenta cada sesión en la que el dueño marcó que estuviste
+    prisma.eventAttendance.groupBy({ by: ["userId"], where: { userId: { in: uniq } }, _count: { _all: true } }),
   ]);
+  const attBy = new Map(attendance.map((a) => [a.userId, a._count._all]));
   const founderSet = new Set(founders.map((f) => f.id));
   const rBy = new Map(ratings.map((r) => [r.ratedId, { n: r._count._all, sum: r._sum.overallRating ?? 0 }]));
   const bBy = new Map(badges.map((b) => [b.userId, b._count._all]));
@@ -72,9 +73,9 @@ export async function getXp(ids: string[]): Promise<Map<string, XpInfo>> {
   for (const id of uniq) {
     const mine = memberships.filter((m) => m.userId === id);
     const done = mine.filter((m) => completedFor(m.party, m.joinedAt));
-    const played = done.length;
+    const official = attBy.get(id) ?? 0;
+    const played = done.length + official;
     const hostedFull = done.filter((m) => m.party.creatorId === id && m.party._count.members >= m.party.maxPlayers).length;
-    const official = mine.filter((m) => m.party.creatorId !== id && isOfficialHost(m.party.creator.email) && isValidSchedule(m.party.weeklyDay, m.party.weeklyTime)).length;
     const r = rBy.get(id) ?? { n: 0, sum: 0 };
     const nBadges = bBy.get(id) ?? 0;
     const avg = r.n ? r.sum / r.n : 0;

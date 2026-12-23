@@ -76,6 +76,7 @@ model User {
   moderator              Moderator?
   modActions             ModAction[]           @relation("ModActor")
   banAppeals             BanAppeal[]
+  eventAttendances       EventAttendance[]
 }
 
 model Account {
@@ -273,6 +274,7 @@ model Party {
   messages      Message[]
   joinRequests  PartyJoinRequest[]
   kickProposals PartyKickProposal[]
+  attendances   EventAttendance[]
 }
 
 model PartyMember {
@@ -1005,4 +1007,21 @@ model BanAppeal {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([status, createdAt])
+}
+
+// Asistencia a una sesión de una party semanal (evento): la otorga el dueño a quien estuvo ese día.
+// Cada asistencia cuenta como party completada + evento oficial para la experiencia.
+model EventAttendance {
+  id          String   @id @default(cuid())
+  partyId     String
+  userId      String
+  sessionDate String   @db.VarChar(10) // AAAA-MM-DD en hora de España
+  grantedById String?
+  createdAt   DateTime @default(now())
+
+  party Party @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([partyId, userId, sessionDate])
+  @@index([userId])
 }

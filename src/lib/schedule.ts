@@ -94,3 +94,14 @@ export function toMadridInput(d: Date): string {
   const z = (n: number) => String(n).padStart(2, "0");
   return `${p.y}-${z(p.m)}-${z(p.d)}T${z(p.h)}:${z(p.min)}`;
 }
+
+/** Últimas `n` fechas (AAAA-MM-DD, hora de España) en que tocaba la sesión semanal, empezando por hoy si toca hoy. */
+export function recentSessionDates(day: number, n = 4, now = new Date()): string[] {
+  const out: string[] = [];
+  const z = (x: number) => String(x).padStart(2, "0");
+  for (let i = 0; out.length < n && i < 7 * n + 7; i++) {
+    const p = madridParts(new Date(now.getTime() - i * 86_400_000));
+    if (p.wd === day) out.push(`${p.y}-${z(p.m)}-${z(p.d)}`);
+  }
+  return out;
+}

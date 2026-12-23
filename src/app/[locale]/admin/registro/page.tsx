@@ -10,6 +10,7 @@ const ACTION: Record<string, { label: string; cls: string }> = {
   CLOSE_PARTY: { label: "Party cerrada", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
   DELETE_MESSAGE: { label: "Mensaje borrado", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
   STAFF_MESSAGE: { label: "Mensaje de moderación", cls: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
+  GRANT_XP: { label: "Experiencia por asistencia", cls: "bg-green-500/15 text-green-300 border-green-500/30" },
   APPEAL_ACCEPTED: { label: "Réplica aceptada", cls: "bg-green-500/15 text-green-300 border-green-500/30" },
   APPEAL_REJECTED: { label: "Réplica rechazada", cls: "bg-[var(--muted)] text-[var(--muted-foreground)] border-[var(--card-border)]" },
 };

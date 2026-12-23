@@ -37,7 +37,7 @@ export const GUIAS: Guide[] = [
       { type: "list", items: [
         "Party completada (+50 XP): cuando el líder da la party por completada, cada miembro recibe su experiencia. Tiene que haber al menos dos personas y haber estado dentro al menos 15 minutos.",
         "Anfitrión de una party llena (+30 XP extra): si la creaste, se llenó y la completasteis.",
-        "Evento oficial (+40 XP): por apuntarte a una quedada oficial de GameMate, como la de los jueves.",
+        "Sesión de evento (+50 XP y +40 XP extra): en las parties semanales y los eventos oficiales, como la de los jueves, la experiencia llega cuando el organizador confirma que estuviste en la sala ese día. Apuntarse no basta: hay que venir.",
         "Buenas valoraciones (+5 XP por estrella): las valoraciones de 3 estrellas o más suman. Las malas no suman, pero tampoco restan experiencia.",
         "Logros y badges: primera party, buen anfitrión, compañero de 5 estrellas, fundador… cada uno suma un extra.",
       ] },
@@ -57,7 +57,7 @@ export const GUIAS: Guide[] = [
       { type: "p", text: "Los niveles son una excusa para lo que buscamos: que encuentres gente con la que te apetezca seguir jugando. Si alguien te ha caído bien en una party, agrégalo como amigo desde tu historial y quedad para la siguiente." },
     ],
     faq: [
-      { q: "¿Cómo gano experiencia en GameMate?", a: "Sobre todo completando parties: cuando el líder la da por completada, cada miembro recibe 50 XP. También suman ser anfitrión de una party llena, ir a eventos oficiales, recibir buenas valoraciones y desbloquear logros." },
+      { q: "¿Cómo gano experiencia en GameMate?", a: "Sobre todo completando parties: cuando el líder la da por completada, cada miembro recibe 50 XP. En los eventos semanales, la experiencia llega cuando el organizador confirma que estuviste. También suman ser anfitrión de una party llena, recibir buenas valoraciones y desbloquear logros." },
       { q: "¿Una mala valoración me baja de nivel?", a: "No. Las valoraciones malas no restan experiencia. Afectan a tu reputación, pero con colchón: una sola no te hunde y solo puede valorarte gente que ha completado una party contigo." },
       { q: "¿Estoy obligado a valorar a mis compañeros?", a: "No, es opcional. Puedes hacerlo desde tu historial de parties si te apetece." },
       { q: "¿Qué pasa si me banean por error?", a: "Te llega un correo con el motivo y un enlace para dar tu versión. Una persona del equipo lo revisa y, si fue un error, se levanta la suspensión y te avisamos por correo." },

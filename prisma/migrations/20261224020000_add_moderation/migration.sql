@@ -45,11 +45,29 @@ CREATE TABLE "BanAppeal" (
     CONSTRAINT "BanAppeal_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "EventAttendance" (
+    "id" TEXT NOT NULL,
+    "partyId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "sessionDate" VARCHAR(10) NOT NULL,
+    "grantedById" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "EventAttendance_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE INDEX "ModAction_createdAt_idx" ON "ModAction"("createdAt");
 
 -- CreateIndex
 CREATE INDEX "BanAppeal_status_createdAt_idx" ON "BanAppeal"("status", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "EventAttendance_userId_idx" ON "EventAttendance"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "EventAttendance_partyId_userId_sessionDate_key" ON "EventAttendance"("partyId", "userId", "sessionDate");
 
 -- AddForeignKey
 ALTER TABLE "Moderator" ADD CONSTRAINT "Moderator_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -59,4 +77,10 @@ ALTER TABLE "ModAction" ADD CONSTRAINT "ModAction_actorId_fkey" FOREIGN KEY ("ac
 
 -- AddForeignKey
 ALTER TABLE "BanAppeal" ADD CONSTRAINT "BanAppeal_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "EventAttendance" ADD CONSTRAINT "EventAttendance_partyId_fkey" FOREIGN KEY ("partyId") REFERENCES "Party"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "EventAttendance" ADD CONSTRAINT "EventAttendance_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 

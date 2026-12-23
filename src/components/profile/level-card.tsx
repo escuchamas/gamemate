@@ -10,7 +10,7 @@ export function LevelCard({ info, own = true }: { info: XpInfo; own?: boolean })
   const rows = [
     { Icon: Swords, label: "Parties completadas", v: s.played, xp: s.played * XP_RULES.played },
     { Icon: Crown, label: "Parties llenas como anfitrión", v: s.hostedFull, xp: s.hostedFull * XP_RULES.hostedFull },
-    { Icon: CalendarCheck, label: "Eventos oficiales", v: s.official, xp: s.official * XP_RULES.official },
+    { Icon: CalendarCheck, label: "Sesiones de evento", v: s.official, xp: s.official * XP_RULES.official },
     { Icon: Star, label: "Valoraciones recibidas", v: s.ratings, xp: s.goodStars * XP_RULES.perStar },
     { Icon: Award, label: "Badges de la comunidad", v: s.badges, xp: s.badges * XP_RULES.badge },
   ];
