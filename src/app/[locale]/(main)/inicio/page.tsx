@@ -33,7 +33,7 @@ export default async function InicioPage() {
 export async function InicioView({ me }: { me: string }) {
   const who = { id: true, name: true, username: true, image: true } as const;
 
-  const [candidates, myMemberships, friendships, myGames] = await Promise.all([
+  const [candidates, myMemberships, friendships, myGames, featured] = await Promise.all([
     prisma.party.findMany({
       where: { status: { in: ["OPEN", "FULL", "IN_GAME"] }, creator: { email: { not: { endsWith: DEMO } } } },
       select: {
@@ -50,6 +50,8 @@ export async function InicioView({ me }: { me: string }) {
       select: { senderId: true, sender: { select: who }, receiver: { select: who } }, take: 6,
     }),
     prisma.userGame.findMany({ where: { userId: me }, select: { game: { select: { id: true, name: true, coverImageId: true } } }, orderBy: { createdAt: "desc" }, take: 12 }),
+    // Hueco reservado: el destacado activo (no terminado) que empieza antes
+    prisma.featuredEvent.findFirst({ where: { active: true, OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] }, orderBy: { startsAt: "asc" } }),
   ]);
 
   // ─── Destacados: evento oficial → tus parties con horario → tus parties → las más llenas
@@ -61,10 +63,19 @@ export async function InicioView({ me }: { me: string }) {
     const next = weekly ? nextSession(p.weeklyDay!, p.weeklyTime!, now) : null;
     const tier = official ? 0 : mine && weekly ? 1 : mine ? 2 : 3;
     const soon = next ? next.start.getTime() : Infinity;
-    return { p, mine, weekly, official, next, tier, soon, fill: p._count.members / p.maxPlayers };
-  }).sort((a, b) => a.tier - b.tier || a.soon - b.soon || b.fill - a.fill).slice(0, 3);
+    // Las que tienen horario van antes: así los dos huecos llevan temporizador
+    return { p, mine, weekly, official, next, tier: tier + (weekly ? 0 : 0.5), soon, fill: p._count.members / p.maxPlayers };
+  }).sort((a, b) => a.tier - b.tier || a.soon - b.soon || b.fill - a.fill).slice(0, 2);
 
-  const slides: HeroSlide[] = ranked.map(({ p, mine, weekly, official, next }) => ({
+  const reserved: HeroSlide = featured ? {
+    id: `f-${featured.id}`, kicker: featured.kicker, title: featured.title, subtitle: featured.subtitle,
+    when: null, live: featured.startsAt <= now, game: featured.title, art: featured.imageUrl ?? ART.MINECRAFT,
+    members: [], filled: 0, max: 0, cta: featured.ctaLabel, href: featured.href, countdownTo: featured.startsAt.toISOString(), featured: true,
+  } : {
+    id: "f-soon", kicker: "Concurso de mundos", title: "Próximamente", subtitle: "Un mundo por grupo, un año para construir. Si llegamos a 15 grupos hay premio.",
+    when: null, live: false, game: "Concurso de mundos", art: ART.MINECRAFT, members: [], filled: 0, max: 0, cta: "Ver parties", href: "/parties", featured: true,
+  };
+  const partySlides: HeroSlide[] = ranked.map(({ p, mine, weekly, official, next }) => ({
     id: p.id,
     kicker: official ? "Evento oficial" : mine ? "Vuelve a tu party" : "Party destacada",
     title: p.name,
@@ -75,7 +86,10 @@ export async function InicioView({ me }: { me: string }) {
     members: p.members.map((m) => ({ id: m.user.id, name: nameOf(m.user), image: m.user.image })),
     filled: p._count.members, max: p.maxPlayers,
     cta: mine ? "Entrar a la sala" : "Unirme",
+    href: `/parties/${p.id}`,
+    countdownTo: next && !next.live ? next.start.toISOString() : null,
   }));
+  const slides = [reserved, ...partySlides];
 
   // ─── Jugaste con: gente de tus parties, la más reciente primero
   const partyIds = myMemberships.map((m) => m.partyId);
@@ -87,6 +101,9 @@ export async function InicioView({ me }: { me: string }) {
   const seen = new Set<string>();
   const played = coMembers.filter((m) => !seen.has(m.user.id) && !!seen.add(m.user.id)).slice(0, 6);
   const friends = friendships.map((f) => (f.senderId === me ? f.receiver : f.sender));
+
+  // ─── Juegos fanmade aprobados (portal de la comunidad)
+  const fanGames = await prisma.fanGame.findMany({ where: { status: "APPROVED" }, orderBy: { approvedAt: "desc" }, take: 8, select: { slug: true, title: true, tagline: true, coverUrl: true } });
 
   // ─── Juegos recientes: los de tus parties y los de tu perfil (IGDB)
   const gseen = new Set<string>();
@@ -189,6 +206,30 @@ export async function InicioView({ me }: { me: string }) {
           </ul>
         )}
       </section>
+
+      {fanGames.length > 0 && (
+        <section aria-labelledby="ini-fan">
+          <div className="flex items-baseline justify-between mb-3">
+            <h2 id="ini-fan" className="ini-h2 !mb-0">Juegos de la comunidad</h2>
+            <Link href="/juegos-fanmade" className="text-sm text-[var(--muted-foreground)] hover:text-white inline-flex items-center gap-1">Ver todos <ChevronRight className="w-4 h-4" aria-hidden /></Link>
+          </div>
+          <ul className="ini-games">
+            {fanGames.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/juegos-fanmade/${g.slug}`} className="ini-game ini-game--wide" title={g.tagline}>
+                  <img src={g.coverUrl} alt="" loading="lazy" />
+                  <span className="ini-game-name">{g.title}</span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/publicar-juego" className="ini-game ini-game--wide ini-game--add">
+                <span>¿Haces juegos?<br /><strong>Publica el tuyo gratis</strong></span>
+              </Link>
+            </li>
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

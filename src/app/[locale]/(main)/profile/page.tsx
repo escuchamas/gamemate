@@ -20,6 +20,9 @@ import { MyGames } from "@/components/profile/my-games";
 import { PlayPreferences } from "@/components/profile/play-preferences";
 import { ProfileCompletion } from "@/components/profile/profile-completion";
 import { getCompletionSteps } from "@/lib/profile-completion";
+import { getXpFor } from "@/lib/xp";
+import { LevelCard } from "@/components/profile/level-card";
+import { LevelChip } from "@/components/profile/level-ring";
 
 // Página privada o de acceso: fuera de Google
 export const metadata: Metadata = { title: "Mi perfil", robots: NOINDEX };
@@ -79,6 +82,7 @@ export default async function ProfilePage({
   const gp = u.gamerProfile;
   const myGames = u.userGames.map((ug) => ug.game);
   const steps = await getCompletionSteps(u.id);
+  const xp = await getXpFor(u.id);
 
   return (
     <div className="max-w-3xl mx-auto flex flex-col gap-6">
@@ -105,7 +109,8 @@ export default async function ProfilePage({
             <p className="text-sm text-[var(--muted-foreground)]">@{u.username ?? "—"}</p>
             <AgeEditor currentAge={u.age ?? null} />
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-yellow-400">⭐</span>
+              <LevelChip level={xp.level} />
+              <span className="text-yellow-400" aria-hidden>★</span>
               <span className="text-white font-semibold">{u.reputation.toFixed(1)}</span>
               <span className="text-xs text-[var(--muted-foreground)]">
                 ({t("ratings", { count: u.reputationCount })})
@@ -117,6 +122,8 @@ export default async function ProfilePage({
         </div>
         {u.bio && <p className="mt-4 text-sm text-[var(--muted-foreground)]">{u.bio}</p>}
       </div>
+
+      <LevelCard info={xp} />
 
       {/* Tabs */}
       <ProfileTabs

@@ -8,7 +8,7 @@ export const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
 /** Cuánto dura una sesión a efectos de «en marcha ahora». */
 export const SESSION_HOURS = 3;
 
-function madridParts(d: Date) {
+export function madridParts(d: Date) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23",
   }).formatToParts(d);
@@ -24,7 +24,7 @@ function madridOffsetMin(d: Date): number {
 }
 
 /** Instante UTC de una hora de pared en Madrid. */
-function fromMadrid(y: number, m: number, d: number, h: number, min: number): Date {
+export function fromMadrid(y: number, m: number, d: number, h: number, min: number): Date {
   const guess = new Date(Date.UTC(y, m - 1, d, h, min));
   const off = madridOffsetMin(guess);
   const first = new Date(guess.getTime() - off * 60000);
@@ -86,4 +86,22 @@ export function googleCalendarUrl(opts: { title: string; details: string; day: n
     recur: "RRULE:FREQ=WEEKLY",
   });
   return `https://calendar.google.com/calendar/render?${q}`;
+}
+
+/** Para <input type="datetime-local">: «2026-12-31T22:00» en hora de España */
+export function toMadridInput(d: Date): string {
+  const p = madridParts(d);
+  const z = (n: number) => String(n).padStart(2, "0");
+  return `${p.y}-${z(p.m)}-${z(p.d)}T${z(p.h)}:${z(p.min)}`;
+}
+
+/** Últimas `n` fechas (AAAA-MM-DD, hora de España) en que tocaba la sesión semanal, empezando por hoy si toca hoy. */
+export function recentSessionDates(day: number, n = 4, now = new Date()): string[] {
+  const out: string[] = [];
+  const z = (x: number) => String(x).padStart(2, "0");
+  for (let i = 0; out.length < n && i < 7 * n + 7; i++) {
+    const p = madridParts(new Date(now.getTime() - i * 86_400_000));
+    if (p.wd === day) out.push(`${p.y}-${z(p.m)}-${z(p.d)}`);
+  }
+  return out;
 }

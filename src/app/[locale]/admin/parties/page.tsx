@@ -1,8 +1,8 @@
+import { guardPage } from "@/lib/staff";
 import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/navigation";
-import { closePartyAdminAction } from "@/actions/admin";
 import { GAME_LABELS } from "@/lib/constants";
-import { DeletePartyButton } from "./delete-party-button";
+import { PartyModActions } from "./delete-party-button";
 import { GameIcon } from "@/components/game-icon";
 
 export default async function AdminPartiesPage({
@@ -10,6 +10,7 @@ export default async function AdminPartiesPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string }>;
 }) {
+  const staff = await guardPage("deleteParties");
   const { q, status } = await searchParams;
 
   const where: Record<string, unknown> = {};
@@ -127,14 +128,7 @@ export default async function AdminPartiesPage({
                 >
                   Ver party →
                 </Link>
-                {party.status !== "CLOSED" && (
-                  <form action={closePartyAdminAction.bind(null, party.id)}>
-                    <button type="submit" className="text-xs text-amber-400 hover:text-amber-300 transition-colors">
-                      Cerrar
-                    </button>
-                  </form>
-                )}
-                <DeletePartyButton partyId={party.id} partyName={party.name} />
+                <PartyModActions partyId={party.id} partyName={party.name} canClose={party.status !== "CLOSED"} />
               </div>
             </div>
           ))}

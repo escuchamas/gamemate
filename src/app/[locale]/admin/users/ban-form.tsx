@@ -19,12 +19,14 @@ export function BanForm({ userId }: { userId: string }) {
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
   const [isPending, startTransition] = useTransition();
+  const [msg, setMsg] = useState<string | null>(null);
 
   const handleBan = () => {
     if (!reason) return;
     const fullReason = details.trim() ? `${reason} — ${details.trim()}` : reason;
     startTransition(async () => {
-      await banUserAction(userId, fullReason);
+      const r = await banUserAction(userId, fullReason);
+      setMsg(r.error ?? r.success ?? null);
     });
   };
 
@@ -60,6 +62,8 @@ export function BanForm({ userId }: { userId: string }) {
         maxLength={300}
         className="px-2 py-1.5 rounded text-xs bg-[var(--muted)] border border-[var(--card-border)] text-white placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-1 focus:ring-red-500 resize-none"
       />
+      <p className="text-[10px] text-[var(--muted-foreground)]">Le llegará un correo con el motivo y un enlace para dar su versión. Queda en el registro.</p>
+      {msg && <p className="text-[11px] text-red-300" role="alert">{msg}</p>}
       <div className="flex gap-3">
         <button
           type="button"

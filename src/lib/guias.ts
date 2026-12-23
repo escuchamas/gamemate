@@ -24,6 +24,46 @@ export type Guide = {
 
 export const GUIAS: Guide[] = [
   {
+    slug: "niveles-experiencia-y-reputacion",
+    title: "Niveles, experiencia y reputación en GameMate",
+    h1: "Cómo funcionan los niveles, la experiencia y la reputación",
+    description:
+      "Qué te da experiencia en GameMate, cómo se sube de nivel, cómo se calcula la reputación y qué hacemos para que sea justa: sin trampas, sin trolls y sin agobiar a nadie.",
+    updated: "2026-12-24",
+    readMinutes: 4,
+    body: [
+      { type: "p", text: "En GameMate el nivel no mide cuánto juegas tú solo, sino cuántas veces has jugado bien con otra gente. La idea es sencilla: si alguien tiene nivel alto, es que ha completado muchas parties y la gente ha querido repetir con él." },
+      { type: "h2", text: "Cuándo ganas experiencia" },
+      { type: "list", items: [
+        "Party completada (+50 XP): cuando el líder da la party por completada, cada miembro recibe su experiencia. Tiene que haber al menos dos personas y haber estado dentro al menos 15 minutos.",
+        "Anfitrión de una party llena (+30 XP extra): si la creaste, se llenó y la completasteis.",
+        "Sesión de evento (+50 XP y +40 XP extra): en las parties semanales y los eventos oficiales, como la de los jueves, la experiencia llega cuando el organizador confirma que estuviste en la sala ese día. Apuntarse no basta: hay que venir.",
+        "Buenas valoraciones (+5 XP por estrella): las valoraciones de 3 estrellas o más suman. Las malas no suman, pero tampoco restan experiencia.",
+        "Logros y badges: primera party, buen anfitrión, compañero de 5 estrellas, fundador… cada uno suma un extra.",
+      ] },
+      { type: "h2", text: "Los niveles" },
+      { type: "p", text: "Cada nivel pide un poco más de experiencia que el anterior. Por el camino pasas por cinco rangos: Novato, Aventurero, Veterano, Élite y Leyenda. Tu nivel aparece junto a tu nombre en las parties y en tu perfil, para que los demás sepan con quién van a jugar." },
+      { type: "h2", text: "Valorar es opcional" },
+      { type: "p", text: "Cuando una party termina, puedes valorar a tus compañeros desde tu historial. Solo si te apetece: no te vamos a perseguir para que lo hagas. Si lo haces, ayudas a que otros encuentren buena gente y a que quien juega bien reciba su reconocimiento." },
+      { type: "h2", text: "Cómo nos aseguramos de que sea justo" },
+      { type: "list", items: [
+        "Solo puedes valorar a alguien con quien has completado una party. Nadie puede hundir tu reputación desde fuera.",
+        "La reputación tiene colchón: todo el mundo empieza con el beneficio de la duda, y una sola mala valoración no te hunde. Con muchas valoraciones, manda la media real.",
+        "Abrir y cerrar parties vacías no da nada: hace falta jugar con alguien y que pase un tiempo mínimo.",
+        "Si el equipo de moderación tiene que cerrar una party por incumplir las normas, esa party no da experiencia.",
+        "Cada acción de moderación queda registrada con su motivo y la revisa el responsable de GameMate. Si te sancionan, siempre puedes dar tu versión: te llega un correo con un enlace para contarla y una persona la revisa.",
+      ] },
+      { type: "h2", text: "Lo que de verdad importa" },
+      { type: "p", text: "Los niveles son una excusa para lo que buscamos: que encuentres gente con la que te apetezca seguir jugando. Si alguien te ha caído bien en una party, agrégalo como amigo desde tu historial y quedad para la siguiente." },
+    ],
+    faq: [
+      { q: "¿Cómo gano experiencia en GameMate?", a: "Sobre todo completando parties: cuando el líder la da por completada, cada miembro recibe 50 XP. En los eventos semanales, la experiencia llega cuando el organizador confirma que estuviste. También suman ser anfitrión de una party llena, recibir buenas valoraciones y desbloquear logros." },
+      { q: "¿Una mala valoración me baja de nivel?", a: "No. Las valoraciones malas no restan experiencia. Afectan a tu reputación, pero con colchón: una sola no te hunde y solo puede valorarte gente que ha completado una party contigo." },
+      { q: "¿Estoy obligado a valorar a mis compañeros?", a: "No, es opcional. Puedes hacerlo desde tu historial de parties si te apetece." },
+      { q: "¿Qué pasa si me banean por error?", a: "Te llega un correo con el motivo y un enlace para dar tu versión. Una persona del equipo lo revisa y, si fue un error, se levanta la suspensión y te avisamos por correo." },
+    ],
+  },
+  {
     slug: "como-encontrar-gente-para-jugar-online",
     title: "Cómo encontrar gente para jugar online (sin tóxicos)",
     h1: "Cómo encontrar gente para jugar online sin acabar con tóxicos",

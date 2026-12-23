@@ -12,6 +12,9 @@ import { BADGE_INFO, GAME_LABELS } from "@/lib/constants";
 import { GameIcon } from "@/components/game-icon";
 import { AddFriendForm } from "../../friends/add-friend-form";
 import { MessageCircle, Star, Users } from "lucide-react";
+import { getXpFor } from "@/lib/xp";
+import { LevelRing } from "@/components/profile/level-ring";
+import { LevelCard } from "@/components/profile/level-card";
 
 // Perfil de otro jugador: solo con sesión y fuera de Google (datos de personas).
 export const metadata: Metadata = { title: "Perfil de jugador", robots: NOINDEX };
@@ -45,6 +48,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
     }),
   ]);
   if (!player || player.banned) notFound();
+  const xp = await getXpFor(player.id);
 
   const since = player.createdAt.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
   const gp = player.gamerProfile;
@@ -54,10 +58,10 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       <section className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
         <div className="h-20 bg-gradient-to-r from-orange-600/30 via-[color-mix(in_srgb,var(--accent)_20%,transparent)] to-transparent" aria-hidden />
         <div className="px-5 pb-5 -mt-8 flex flex-col sm:flex-row sm:items-end gap-4">
-          <Avatar image={player.image} name={player.name} size="lg" className="ring-4 ring-[var(--card)]" />
+          <span className="rounded-full bg-[var(--card)] p-1 self-start"><LevelRing level={xp.level} pct={xp.pct} size={72}><Avatar image={player.image} name={player.name} size="lg" /></LevelRing></span>
           <div className="flex-1 min-w-0">
             <h1 className="text-xl font-bold text-white truncate">{player.name ?? player.username}</h1>
-            <p className="text-sm text-[var(--muted-foreground)]">@{player.username ?? "—"} · en GameMate desde {since}</p>
+            <p className="text-sm text-[var(--muted-foreground)]">@{player.username ?? "—"} · {xp.tier} · en GameMate desde {since}</p>
           </div>
           <div className="flex items-center gap-2">
             {friendship?.status === "ACCEPTED" ? (
@@ -137,6 +141,8 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
           </ul>
         </section>
       )}
+
+      <LevelCard info={xp} own={false} />
 
       {player.badges.length > 0 && (
         <section className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">

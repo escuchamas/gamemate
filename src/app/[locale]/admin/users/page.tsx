@@ -1,3 +1,4 @@
+import { guardPage } from "@/lib/staff";
 import { prisma } from "@/lib/prisma";
 import { Avatar } from "@/components/ui/avatar";
 import { unbanUserAction } from "@/actions/admin";
@@ -9,6 +10,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<{ q?: string; tab?: string }>;
 }) {
+  const staff = await guardPage(["ban", "message"]);
   const { q, tab } = await searchParams;
   const showDemo = tab === "demo";
 
@@ -16,7 +18,8 @@ export default async function AdminUsersPage({
     ? {
         OR: [
           { name: { contains: q, mode: "insensitive" as const } },
-          { email: { contains: q, mode: "insensitive" as const } },
+          // Los moderadores no buscan por email (dato privado)
+          ...(staff.owner ? [{ email: { contains: q, mode: "insensitive" as const } }] : []),
           { username: { contains: q, mode: "insensitive" as const } },
         ],
       }
@@ -69,7 +72,7 @@ export default async function AdminUsersPage({
           <input
             name="q"
             defaultValue={q ?? ""}
-            placeholder="Buscar por nombre, email o usuario..."
+            placeholder={staff.owner ? "Buscar por nombre, email o usuario..." : "Buscar por nombre o usuario..."}
             className="px-3 py-2 rounded-lg bg-[var(--muted)] border border-[var(--card-border)] text-sm text-white placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-1 focus:ring-orange-500 w-64"
           />
         </form>
@@ -125,7 +128,7 @@ export default async function AdminUsersPage({
                 )}
               </div>
 
-              <p className="text-xs text-[var(--muted-foreground)] mt-0.5">{user.email}</p>
+              {staff.owner && <p className="text-xs text-[var(--muted-foreground)] mt-0.5">{user.email}</p>}
 
               {user.banned && user.banReason && (
                 <p className="text-xs text-red-400 mt-1">Razón: {user.banReason}</p>
@@ -161,7 +164,10 @@ export default async function AdminUsersPage({
               >
                 Ver actividad →
               </Link>
-              {user.banned ? (
+              {staff.perms.message && user.id !== staff.userId && (
+                <Link href={`/friends/${user.id}`} className="text-xs text-sky-300 hover:text-sky-200 transition-colors text-right">Escribir</Link>
+              )}
+              {!staff.perms.ban ? null : user.banned ? (
                 <form action={unbanUserAction.bind(null, user.id)}>
                   <button type="submit" className="text-xs text-green-400 hover:text-green-300 transition-colors">
                     Desbanear

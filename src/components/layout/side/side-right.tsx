@@ -5,6 +5,8 @@ import { GameIcon } from "@/components/game-icon";
 import { isValidSchedule, relativeSession } from "@/lib/schedule";
 import { formatRelativeTime } from "@/lib/utils";
 import { MessageCircle, UserPlus, Mic, ChevronRight } from "lucide-react";
+import { getXpFor } from "@/lib/xp";
+import { LevelRing } from "@/components/profile/level-ring";
 
 const DAY = 24 * 60 * 60 * 1000;
 type Who = { id: string; name: string | null; username: string | null; image: string | null };
@@ -13,7 +15,7 @@ const nameOf = (u: Who) => u.name ?? u.username ?? "Jugador";
 // Columna derecha (PC ancho): tus salas de party, chats y amigos
 export async function SideRight({ userId, friendRequests }: { userId: string; friendRequests: number }) {
   const who = { id: true, name: true, username: true, image: true } as const;
-  const [rooms, dms, unread, friendships] = await Promise.all([
+  const [rooms, dms, unread, friendships, xp, meUser] = await Promise.all([
     prisma.party.findMany({
       where: { status: { not: "CLOSED" }, members: { some: { userId } } },
       select: { id: true, name: true, game: true, maxPlayers: true, status: true, weeklyDay: true, weeklyTime: true, _count: { select: { members: true } } },
@@ -30,6 +32,8 @@ export async function SideRight({ userId, friendRequests }: { userId: string; fr
       select: { sender: { select: { ...who, lastSeenAt: true } }, receiver: { select: { ...who, lastSeenAt: true } }, senderId: true },
       take: 50,
     }),
+    getXpFor(userId),
+    prisma.user.findUnique({ where: { id: userId }, select: who }),
   ]);
 
   const unreadBy = new Map(unread.map((u) => [u.senderId, u._count._all]));
@@ -50,6 +54,16 @@ export async function SideRight({ userId, friendRequests }: { userId: string; fr
 
   return (
     <div className="flex flex-col gap-4">
+      {meUser && (
+        <Link href="/profile" className="side-card side-me" aria-label={`Tu nivel: ${xp.level}`}>
+          <LevelRing level={xp.level} pct={xp.pct} size={52}><Avatar image={meUser.image} name={nameOf(meUser)} size="md" /></LevelRing>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-white">{nameOf(meUser)}</span>
+            <span className="block text-[11px] text-[var(--muted-foreground)]">{xp.tier} · {xp.xp} XP</span>
+            <span className="lvl-bar lvl-bar--sm mt-1.5" aria-hidden><span style={{ width: `${Math.max(xp.pct, 2)}%` }} /></span>
+          </span>
+        </Link>
+      )}
       <section className="side-card" aria-labelledby="sr-rooms">
         <div className="side-card-head"><h2 id="sr-rooms">Tus salas</h2><Link href="/parties?tab=mine" className="side-more">Ver todas</Link></div>
         {rooms.length === 0 ? (

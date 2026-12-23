@@ -8,7 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { MobileMenu } from "./mobile-menu";
 import { NavLink } from "./nav-link";
 import { getLocale } from "next-intl/server";
-import { isAdmin as checkIsAdmin } from "@/lib/admin";
+import { getStaff } from "@/lib/staff";
 
 export async function Navbar() {
   const session = await auth();
@@ -18,7 +18,8 @@ export async function Navbar() {
     ? (await prisma.user.findUnique({ where: { id: session.user.id }, select: { image: true } }))?.image
     : null;
 
-  const isAdmin = session ? await checkIsAdmin() : false;
+  // Dueño o moderador: ven el enlace al panel (cada uno ve dentro solo lo suyo)
+  const isAdmin = session ? !!(await getStaff()) : false;
 
   const pendingFriendRequests = session?.user?.id
     ? await prisma.friendship.count({ where: { receiverId: session.user.id, status: "PENDING" } })

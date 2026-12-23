@@ -1,3 +1,4 @@
+import { guardPage } from "@/lib/staff";
 import { prisma } from "@/lib/prisma";
 import { markSuggestionReadAction, updateSuggestionStatusAction } from "@/actions/admin";
 
@@ -23,6 +24,7 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export default async function AdminSuggestionsPage() {
+  const staff = await guardPage("owner");
   const suggestions = await prisma.suggestion.findMany({
     orderBy: { createdAt: "desc" },
     include: { user: { select: { name: true, email: true } } },

@@ -9,8 +9,9 @@ import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { createNotification } from "@/lib/notifications";
 import { Resend } from "resend";
-import { sendJoinRequestEmail, DEMO_EMAIL_DOMAIN } from "@/lib/emails";
+import { sendJoinRequestEmail, sendNoticeEmails, DEMO_EMAIL_DOMAIN } from "@/lib/emails";
 import { isValidSchedule, WEEKDAYS } from "@/lib/schedule";
+import { XP_RULES } from "@/lib/xp";
 
 type ActionResult = { error?: string; success?: string; partyId?: string };
 
@@ -660,16 +661,32 @@ export async function closePartyAction(partyId: string): Promise<ActionResult> {
 
   const party = await prisma.party.findUnique({
     where: { id: partyId },
-    select: { creatorId: true },
+    select: { creatorId: true, status: true, name: true, members: { select: { userId: true } } },
   });
 
   if (!party) return { error: "La party no existe" };
   if (party.creatorId !== session.user.id) return { error: "Solo el líder puede cerrar la party" };
+  if (party.status === "CLOSED") return { error: "La party ya está cerrada" };
 
   await prisma.party.update({
     where: { id: partyId },
-    data: { status: "CLOSED" },
+    data: { status: "CLOSED", closedAt: new Date() },
   });
+
+  // Cerrar = dar la party por completada: a cada miembro le llega la experiencia y, si le apetece, puede valorar
+  if (party.members.length >= 2) {
+    await Promise.all(party.members.map((m) => createNotification({
+      userId: m.userId,
+      type: "PARTY_COMPLETED",
+      title: `«${party.name}» completada: +${XP_RULES.played} XP`,
+      body: "Gracias por jugar. Si te apetece, valora a tus compañeros desde tu historial (es opcional).",
+      link: "/history",
+    }).catch(() => {})));
+    // Correo «social» (respeta la baja de automáticos): enhorabuena + valorar opcional
+    await sendNoticeEmails(party.members.map((m) => m.userId), { kind: "social", subject: `«${party.name}» completada: +${XP_RULES.played} XP`,
+      title: "¡Party completada!", paragraphs: [`«${party.name}» se ha dado por completada y ya tienes tus +${XP_RULES.played} XP.`, "Si te apetece, valora a tus compañeros o agrégalos como amigos para repetir. Es opcional."],
+      cta: { href: "/history", label: "Ver mi historial" } }).catch(() => {});
+  }
 
   updateTag(`party-${partyId}`);
   updateTag(`parties`);

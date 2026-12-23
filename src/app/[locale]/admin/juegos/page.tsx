@@ -1,3 +1,4 @@
+import { guardPage } from "@/lib/staff";
 import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/navigation";
 import { moderateFanGameAction } from "@/actions/fangames";
@@ -5,6 +6,7 @@ import { cld, FAN_GENRES, isKey } from "@/lib/fangames";
 
 // Moderación de fichas de juegos fanmade: primero las pendientes.
 export default async function AdminFanGamesPage() {
+  const staff = await guardPage("owner");
   const games = await prisma.fanGame.findMany({
     orderBy: [{ status: "asc" }, { createdAt: "desc" }],
     take: 100,

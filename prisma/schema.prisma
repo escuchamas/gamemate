@@ -73,6 +73,10 @@ model User {
   fanGameVotes           FanGameVote[]
   userGames              UserGame[]
   emailLogs              EmailLog[]
+  moderator              Moderator?
+  modActions             ModAction[]           @relation("ModActor")
+  banAppeals             BanAppeal[]
+  eventAttendances       EventAttendance[]
 }
 
 model Account {
@@ -260,6 +264,8 @@ model Party {
   creatorId        String
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
+  closedAt         DateTime? // cuándo el líder la dio por completada (cuenta para la experiencia)
+  closedByStaff    Boolean           @default(false) // cerrada por moderación: no da experiencia
 
   creator       User                @relation("PartyCreator", fields: [creatorId], references: [id])
   media         MediaTitle?         @relation(fields: [mediaId], references: [id])
@@ -268,6 +274,7 @@ model Party {
   messages      Message[]
   joinRequests  PartyJoinRequest[]
   kickProposals PartyKickProposal[]
+  attendances   EventAttendance[]
 }
 
 model PartyMember {
@@ -673,6 +680,7 @@ model DirectMessage {
   receiverId String
   content    String   @db.VarChar(1000)
   read       Boolean  @default(false)
+  fromStaff  Boolean  @default(false) // enviado por un moderador/admin a alguien que no es su amigo
   createdAt  DateTime @default(now())
 
   sender   User @relation("DMSender", fields: [senderId], references: [id], onDelete: Cascade)
@@ -936,4 +944,84 @@ model UserGame {
 
   @@unique([userId, gameId])
   @@index([gameId])
+}
+
+// ─── DESTACADOS (hueco reservado arriba en Inicio, lo gestiona el admin) ─────
+model FeaturedEvent {
+  id        String    @id @default(cuid())
+  kicker    String    @db.VarChar(40) // «Concurso de mundos»
+  title     String    @db.VarChar(100)
+  subtitle  String?   @db.VarChar(200)
+  imageUrl  String?   @db.VarChar(400) // Cloudinary
+  startsAt  DateTime // el temporizador cuenta hasta aquí
+  endsAt    DateTime? // sin fecha: sigue visible hasta ocultarlo
+  ctaLabel  String    @default("Más info") @db.VarChar(30)
+  href      String    @db.VarChar(300) // ruta interna (/parties/…) o https
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([active, startsAt])
+}
+
+// ─── MODERACIÓN: equipo, registro de acciones y réplicas de baneados ─────────
+// El dueño (ADMIN_EMAILS) lo puede todo; cada moderador solo lo que tenga activado.
+model Moderator {
+  userId            String   @id
+  canBan            Boolean  @default(false)
+  canDeleteParties  Boolean  @default(false)
+  canMessageAnyone  Boolean  @default(false)
+  canManageFeatured Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Cada ban, desban, borrado de party o mensaje de moderación queda aquí con su justificación
+model ModAction {
+  id            String   @id @default(cuid())
+  actorId       String? // se conserva el registro aunque el moderador borre su cuenta
+  action        String   @db.VarChar(30) // BAN | UNBAN | DELETE_PARTY | STAFF_MESSAGE | APPEAL_ACCEPTED | APPEAL_REJECTED
+  targetUserId  String?
+  targetPartyId String?
+  targetLabel   String   @db.VarChar(200) // nombre del usuario o de la party en ese momento
+  reason        String   @db.VarChar(1000)
+  createdAt     DateTime @default(now())
+
+  actor User? @relation("ModActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+// Réplica del baneado (llega por el enlace del correo de baneo)
+model BanAppeal {
+  id         String    @id @default(cuid())
+  userId     String
+  message    String    @db.VarChar(2000)
+  status     String    @default("PENDING") @db.VarChar(20) // PENDING | ACCEPTED | REJECTED
+  adminNote  String?   @db.VarChar(1000)
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+// Asistencia a una sesión de una party semanal (evento): la otorga el dueño a quien estuvo ese día.
+// Cada asistencia cuenta como party completada + evento oficial para la experiencia.
+model EventAttendance {
+  id          String   @id @default(cuid())
+  partyId     String
+  userId      String
+  sessionDate String   @db.VarChar(10) // AAAA-MM-DD en hora de España
+  grantedById String?
+  createdAt   DateTime @default(now())
+
+  party Party @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([partyId, userId, sessionDate])
+  @@index([userId])
 }
