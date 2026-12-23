@@ -144,21 +144,27 @@ export function PartyCard({
             {modded && <Badge variant="accent">Mods</Badge>}
           </div>
 
-          {/* Footer */}
-          <div className="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-            <span className="flex items-center gap-1">
-              <span>👥</span>
-              <span>{memberCount}/{maxPlayers} jugadores</span>
-            </span>
-            <span className="flex items-center gap-1.5">
+          {/* Footer: creador y antigüedad a la izquierda, plazas a la derecha */}
+          <div className="flex items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
+            <span className="flex items-center gap-1.5 min-w-0">
               {creatorName && (
                 <>
                   <Avatar image={creatorImage} name={creatorName} size="sm" className="w-5 h-5 text-[10px]" />
-                  <span>{creatorName}</span>
-                  <span>·</span>
+                  <span className="truncate text-[var(--foreground)]">{creatorName}</span>
+                  <span aria-hidden>·</span>
                 </>
               )}
-              {formatRelativeTime(createdAt)}
+              <span className="whitespace-nowrap">{formatRelativeTime(createdAt)}</span>
+            </span>
+            <span className="flex items-center gap-1.5 flex-shrink-0" aria-label={`${memberCount} de ${maxPlayers} jugadores`}>
+              {maxPlayers <= 10 && (
+                <span className="flex gap-0.5" aria-hidden>
+                  {Array.from({ length: maxPlayers }, (_, i) => (
+                    <span key={i} className={`w-1.5 h-3 rounded-full ${i < memberCount ? "bg-[var(--accent)]" : "bg-[var(--card-border)]"}`} />
+                  ))}
+                </span>
+              )}
+              <span className="font-semibold text-[var(--foreground)] tabular-nums">{memberCount}/{maxPlayers}</span>
             </span>
           </div>
         </div>

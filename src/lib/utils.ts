@@ -25,7 +25,10 @@ export function formatRelativeTime(date: Date | string): string {
   if (diffMins < 60) return `hace ${diffMins} min`;
   if (diffHours < 24) return `hace ${diffHours}h`;
   if (diffDays < 7) return `hace ${diffDays}d`;
-  return formatDate(date);
+  // Fecha corta («14 dic»; con año si no es el actual) para que quepa en una línea
+  return target
+    .toLocaleDateString("es-ES", { day: "numeric", month: "short", ...(target.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) })
+    .replace(".", "");
 }
 
 export function getInitials(name: string | null | undefined): string {
