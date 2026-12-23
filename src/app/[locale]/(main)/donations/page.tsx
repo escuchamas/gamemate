@@ -88,12 +88,6 @@ export default async function DonationsPage({ params }: Props) {
         </ul>
       </div>
 
-      <p className="text-center text-sm text-[var(--muted-foreground)]">
-        {en ? "Want to collaborate in another way? " : "¿Prefieres colaborar de otra forma? "}
-        <a href="/sponsorship" className="text-orange-400 hover:underline">
-          {en ? "Check sponsorship options" : "Mira las opciones de patrocinio"}
-        </a>
-      </p>
     </div>
   );
 }

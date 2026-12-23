@@ -17,6 +17,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Patrocinio retirado (dic. 2026): la URL antigua manda a la portada
+  async redirects() {
+    return [{ source: "/:locale(es|en)/sponsorship", destination: "/:locale", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

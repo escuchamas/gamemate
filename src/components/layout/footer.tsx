@@ -42,9 +42,6 @@ export async function Footer() {
             <Link href="/contact" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">
               {t("contact")}
             </Link>
-            <Link href="/sponsorship" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">
-              {t("sponsorship")}
-            </Link>
             <Link href="/donations" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">
               {t("donations")}
             </Link>

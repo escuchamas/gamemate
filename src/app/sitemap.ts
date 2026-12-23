@@ -11,7 +11,6 @@ type Freq = MetadataRoute.Sitemap[number]["changeFrequency"];
 // Páginas con versión en ambos idiomas
 const bilingualRoutes: { path: string; priority: number; freq: Freq }[] = [
   { path: "", priority: 1.0, freq: "weekly" },
-  { path: "/sponsorship", priority: 0.4, freq: "monthly" },
   { path: "/donations", priority: 0.4, freq: "monthly" },
 ];
 

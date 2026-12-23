@@ -125,9 +125,9 @@ export default async function TermsPage({ params }: Props) {
         </p>
       </Section>
 
-      <Section title="9. Donaciones y patrocinio">
+      <Section title="9. Donaciones">
         <p>
-          La Plataforma es gratuita para el jugador. Las donaciones voluntarias o acuerdos de patrocinio
+          La Plataforma es gratuita para el jugador. Las donaciones voluntarias
           no otorgan ningún derecho adicional, ventaja en el matchmaking ni acceso prioritario.
           Las donaciones no son reembolsables salvo error técnico demostrable.
         </p>
