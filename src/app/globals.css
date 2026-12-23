@@ -218,3 +218,33 @@ h1, h2, h3 {
   .lobby-slot--taken, .lobby-slot--you, .lobby-avatar--empty { animation: none; }
   .home-btn, .home-game { transition: none; }
 }
+
+/* Páginas de juego: miga de pan + ilustración limpia + titular */
+.game-hero { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+.game-crumbs { font-size: 0.875rem; color: var(--muted-foreground); }
+.game-crumbs a { color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+.game-crumbs a:hover { color: #fff; }
+.game-hero-art { border-radius: 16px; overflow: hidden; border: 1px solid var(--card-border); aspect-ratio: 8 / 3; background: var(--card); }
+.game-hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.game-h1 { margin: 4px 0 0; font-size: clamp(2rem, 5vw, 3rem); }
+
+/* Enlaces de juegos en la cabecera pública */
+.home-nav-games { display: none; gap: 18px; }
+@media (min-width: 900px) { .home-nav-games { display: flex; } }
+
+/* Guías */
+.guide-wrap { padding-top: 32px; max-width: 46rem; display: flex; flex-direction: column; gap: 16px; }
+.guide-meta { font-size: 0.875rem; color: var(--muted-foreground); margin: 0; }
+.guide-body { display: flex; flex-direction: column; gap: 14px; color: #c9cedb; line-height: 1.75; font-size: 1.0625rem; }
+.guide-body p { margin: 0; }
+.guide-h2 { margin: 24px 0 0; font-size: 1.4rem; }
+.guide-list, .guide-steps { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 8px; }
+.guide-list { list-style: disc; }
+.guide-steps { list-style: decimal; }
+.guide-list li::marker, .guide-steps li::marker { color: var(--accent); font-weight: 600; }
+.guide-cta { margin-top: 16px !important; }
+.guide-faq { margin-top: 40px; display: flex; flex-direction: column; gap: 18px; }
+.guide-faq .home-h2 { margin-bottom: 4px; }
+.guide-more { margin-top: 32px; color: var(--muted-foreground); line-height: 1.8; }
+.guide-index { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+.guide-card { display: block; }

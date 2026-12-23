@@ -7,6 +7,7 @@ import { setRequestLocale } from "next-intl/server";
 import { JsonLd, faqJsonLd } from "@/components/json-ld";
 import { GameGuide, GUIDES } from "@/components/game-guide";
 import { localeAlternates } from "@/lib/seo";
+import { GameHero } from "@/components/game-hero";
 
 export const metadata: Metadata = {
   alternates: localeAlternates("es", "/minecraft", { esOnly: true }),
@@ -19,7 +20,6 @@ export const metadata: Metadata = {
     url: "https://gamemate.es/es/minecraft",
     siteName: "GameMate",
     type: "website",
-    images: [{ url: "https://gamemate.es/games/biome-minecraft.webp", width: 800, height: 400 }],
   },
 };
 
@@ -79,18 +79,12 @@ export default async function MinecraftPage({ params }: { params: Promise<{ loca
       <main className="flex-1 max-w-4xl mx-auto w-full px-6 py-12 flex flex-col gap-12">
 
         {/* Hero */}
-        <div className="text-center flex flex-col gap-4">
-          <div className="relative rounded-2xl overflow-hidden h-48 mb-2">
-            <img src="/games/biome-minecraft.webp" alt="Minecraft" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-6 text-left">
-              <h1 className="text-3xl font-bold text-white">Compañeros de Minecraft en español</h1>
-            </div>
-          </div>
-          <p className="text-lg text-[var(--muted-foreground)] max-w-2xl mx-auto">
+        <div className="flex flex-col gap-4">
+          <GameHero img="/games/biome-minecraft.webp" alt="Minecraft" title="Buscar gente para jugar Minecraft en español" crumbs={[{ name: "Minecraft", path: "/minecraft" }]} />
+          <p className="text-lg text-[var(--muted-foreground)] max-w-2xl">
             Encuentra jugadores de Minecraft a tu nivel — survival, hardcore, SMP, modpacks. Todos los perfiles verificados, con reputación real de la comunidad.
           </p>
-          <div className="flex gap-3 justify-center flex-wrap">
+          <div className="flex gap-3 flex-wrap">
             <Link href="/register" className="px-6 py-3 rounded-xl bg-[var(--primary)] text-white shadow-[0_3px_0_var(--primary-edge)] active:translate-y-[3px] active:shadow-none font-semibold hover:bg-[var(--primary-hover)] transition-colors">
               Buscar equipo gratis
             </Link>
@@ -98,6 +92,7 @@ export default async function MinecraftPage({ params }: { params: Promise<{ loca
               Ver parties activas
             </Link>
           </div>
+          <p className="text-sm text-[var(--muted-foreground)]">¿Aún no sabéis cómo montar la partida? <Link href="/guias/como-crear-servidor-minecraft-para-jugar-con-amigos" className="text-orange-400 underline underline-offset-2">Cómo jugar Minecraft con amigos: Realms, LAN o servidor</Link></p>
         </div>
 
         {/* Parties activas */}

@@ -46,24 +46,14 @@ export async function generateMetadata({
       type: "website",
       locale: isEs ? "es_ES" : "en_US",
       alternateLocale: isEs ? "en_US" : "es_ES",
-      url: `${BASE}/${locale}`,
       siteName: "GameMate",
       title,
-      description,
-      images: [
-        {
-          url: `${BASE}/logo%20redondo.png`,
-          width: 512,
-          height: 512,
-          alt: "GameMate – Encuentra tu equipo de juego",
-        },
-      ],
+      description, 
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [`${BASE}/logo%20redondo.png`],
     },
     icons: {
       icon: [
@@ -99,21 +89,32 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
 
+  // Marca + web: Organization con sus perfiles (sameAs) ayuda a Google a unir
+  // "GameMate" con @gamemate.es y a mostrar el logo en los resultados.
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "GameMate",
-    url: BASE,
-    description: locale === "es"
-      ? "Encuentra compañeros de juego a tu nivel en Minecraft, League of Legends y Project Zomboid. Sin tóxicos, gratis."
-      : "Find gaming partners at your skill level for Minecraft, League of Legends and Project Zomboid. Free forever.",
-    inLanguage: ["es", "en"],
-    publisher: {
-      "@type": "Organization",
-      name: "GameMate",
-      logo: { "@type": "ImageObject", url: `${BASE}/logo%20redondo.png` },
-      url: BASE,
-    },
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${BASE}/#org`,
+        name: "GameMate",
+        alternateName: ["GameMate.es", "gamemate.es"],
+        url: BASE,
+        logo: { "@type": "ImageObject", url: `${BASE}/logo%20redondo.png`, width: 633, height: 660 },
+        sameAs: ["https://www.instagram.com/gamemate.es/"],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${BASE}/#web`,
+        name: "GameMate",
+        url: BASE,
+        description: locale === "es"
+          ? "Encuentra compañeros de juego a tu nivel en Minecraft, League of Legends y Project Zomboid. Sin tóxicos, gratis."
+          : "Find gaming partners at your skill level for Minecraft, League of Legends and Project Zomboid. Free forever.",
+        inLanguage: locale === "es" ? "es-ES" : "en",
+        publisher: { "@id": `${BASE}/#org` },
+      },
+    ],
   };
 
   // Los datos estructurados van en <body>: un <script> escrito a mano en <head>

@@ -25,7 +25,8 @@
     "profile": "Perfil",
     "login": "Entrar",
     "register": "Registrarse",
-    "logout": "Salir"
+    "logout": "Salir",
+    "guides": "Guías"
   },
   "auth": {
     "login": {
@@ -282,7 +283,9 @@
     "rights": "© {year} GameMate. Todos los derechos reservados.",
     "madeWith": "Hecho con ❤️ para gamers de verdad",
     "about": "Qué es GameMate",
-    "servers": "Servidores"
+    "servers": "Servidores",
+    "games": "Juegos",
+    "guides": "Guías"
   },
   "home": {
     "signup": "Crear cuenta",

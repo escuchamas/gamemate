@@ -8,7 +8,7 @@ export async function Footer() {
   return (
     <footer className="border-t border-[var(--card-border)] bg-[var(--background)] mt-auto">
       <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
@@ -16,6 +16,16 @@ export async function Footer() {
               <span className="font-semibold text-white">GameMate</span>
             </div>
             <p className="text-xs text-[var(--muted-foreground)]">{t("tagline")}</p>
+          </div>
+
+          {/* Juegos y guías: enlazan las páginas que queremos posicionar */}
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-semibold text-[var(--foreground)] mb-1">{t("games")}</p>
+            <Link href="/minecraft" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Minecraft</Link>
+            <Link href="/league-of-legends" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">League of Legends</Link>
+            <Link href="/league-of-legends/buscar-duo" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Buscar duo LoL</Link>
+            <Link href="/project-zomboid" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Project Zomboid</Link>
+            <Link href="/guias" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">{t("guides")}</Link>
           </div>
 
           {/* Links principales */}

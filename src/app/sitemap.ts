@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL as BASE } from "@/lib/seo";
+import { GUIAS } from "@/lib/guias";
 
 // Se regenera cada hora para incluir servidores y parties nuevas
 export const revalidate = 3600;
@@ -19,6 +20,8 @@ const spanishRoutes: { path: string; priority: number; freq: Freq }[] = [
   { path: "/minecraft", priority: 0.9, freq: "daily" },
   { path: "/league-of-legends", priority: 0.9, freq: "daily" },
   { path: "/project-zomboid", priority: 0.9, freq: "daily" },
+  { path: "/league-of-legends/buscar-duo", priority: 0.9, freq: "daily" },
+  { path: "/guias", priority: 0.7, freq: "weekly" },
   { path: "/servers", priority: 0.8, freq: "daily" },
   { path: "/publicar-servidor", priority: 0.8, freq: "monthly" },
   { path: "/que-es-gamemate", priority: 0.7, freq: "monthly" },
@@ -30,18 +33,22 @@ const spanishRoutes: { path: string; priority: number; freq: Freq }[] = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
   for (const r of bilingualRoutes) {
     const languages = { es: `${BASE}/es${r.path}`, en: `${BASE}/en${r.path}` };
     for (const url of Object.values(languages)) {
-      entries.push({ url, lastModified: now, changeFrequency: r.freq, priority: r.priority, alternates: { languages } });
+      entries.push({ url, changeFrequency: r.freq, priority: r.priority, alternates: { languages } });
     }
   }
 
   for (const r of spanishRoutes) {
-    entries.push({ url: `${BASE}/es${r.path}`, lastModified: now, changeFrequency: r.freq, priority: r.priority });
+    entries.push({ url: `${BASE}/es${r.path}`, changeFrequency: r.freq, priority: r.priority });
+  }
+
+  // Guías: lastmod = fecha real de su última actualización
+  for (const g of GUIAS) {
+    entries.push({ url: `${BASE}/es/guias/${g.slug}`, lastModified: new Date(g.updated), changeFrequency: "monthly", priority: 0.7 });
   }
 
   // Contenido dinámico: si la BD falla, el sitemap estático sigue sirviéndose

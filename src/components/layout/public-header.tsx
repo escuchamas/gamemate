@@ -12,6 +12,12 @@ export async function PublicHeader() {
       <Link href="/" className="shrink-0">
         <img src="/logo.png" alt="GameMate" className="h-6 sm:h-8" />
       </Link>
+      <nav aria-label="Juegos" className="home-nav-games">
+        <Link href="/minecraft" className="home-link">Minecraft</Link>
+        <Link href="/league-of-legends" className="home-link">League of Legends</Link>
+        <Link href="/project-zomboid" className="home-link">Project Zomboid</Link>
+        <Link href="/guias" className="home-link">{tNav("guides")}</Link>
+      </nav>
       <nav className="flex items-center gap-2.5 sm:gap-4">
         <LocaleSwitcher />
         <Link href="/login" className="home-link">{tNav("login")}</Link>
