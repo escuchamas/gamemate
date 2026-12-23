@@ -1,6 +1,5 @@
 import { auth } from "@/lib/auth";
 import { signOutAction } from "@/actions/auth";
-import { prisma } from "@/lib/prisma";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -9,25 +8,22 @@ import { MobileMenu } from "./mobile-menu";
 import { NavLink } from "./nav-link";
 import { getLocale } from "next-intl/server";
 import { getStaff } from "@/lib/staff";
+import { getMe, getNavCounts } from "@/lib/nav-data";
 
 export async function Navbar() {
   const session = await auth();
   const t = await getTranslations("nav");
 
-  const userImage = session?.user?.id
-    ? (await prisma.user.findUnique({ where: { id: session.user.id }, select: { image: true } }))?.image
-    : null;
-
+  // En paralelo y compartido con el layout (cache por petición): antes eran 4 consultas en fila
+  const uid = session?.user?.id;
+  const [me, staff, counts] = uid
+    ? await Promise.all([getMe(uid), getStaff(), getNavCounts(uid)])
+    : [null, null, { friends: 0, notifications: 0 }];
+  const userImage = me?.image ?? null;
   // Dueño o moderador: ven el enlace al panel (cada uno ve dentro solo lo suyo)
-  const isAdmin = session ? !!(await getStaff()) : false;
-
-  const pendingFriendRequests = session?.user?.id
-    ? await prisma.friendship.count({ where: { receiverId: session.user.id, status: "PENDING" } })
-    : 0;
-
-  const unreadNotifications = session?.user?.id
-    ? await prisma.notification.count({ where: { userId: session.user.id, read: false } })
-    : 0;
+  const isAdmin = !!staff;
+  const pendingFriendRequests = counts.friends;
+  const unreadNotifications = counts.notifications;
 
   const locale = await getLocale();
 

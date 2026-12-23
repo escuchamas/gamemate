@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_EMAILS } from "@/lib/admin";
@@ -15,7 +16,7 @@ export const PERM_LABELS: Record<Perm, { label: string; desc: string }> = {
   featured: { label: "Destacados", desc: "Crear y editar los destacados de Inicio" },
 };
 
-export async function getStaff(): Promise<Staff | null> {
+export const getStaff = cache(async (): Promise<Staff | null> => {
   const session = await auth();
   const id = session?.user?.id;
   if (!id) return null;
@@ -32,7 +33,7 @@ export async function getStaff(): Promise<Staff | null> {
   const m = u.moderator;
   if (!m) return null;
   return { userId: id, name, owner: false, perms: { ban: m.canBan, deleteParties: m.canDeleteParties, message: m.canMessageAnyone, featured: m.canManageFeatured } };
-}
+});
 
 export async function requirePerm(p: Perm): Promise<Staff> {
   const s = await getStaff();

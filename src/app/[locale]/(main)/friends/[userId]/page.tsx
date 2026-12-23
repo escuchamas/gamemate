@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { Avatar } from "@/components/ui/avatar";
 import { Link } from "@/i18n/navigation";
 import { DirectChat } from "./direct-chat";
-import { markMessagesReadAction } from "@/actions/friends";
+import { markMessagesReadAction, removeFriendAction } from "@/actions/friends";
 import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
 import { getStaff } from "@/lib/staff";
@@ -67,8 +67,8 @@ export default async function DirectMessagePage({ params }: Props) {
     <div className="max-w-2xl mx-auto flex flex-col gap-4 h-[calc(100vh-8rem)]">
       {/* Header */}
       <div className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-4 flex items-center gap-3">
-        <Link href="/friends" className="text-[var(--muted-foreground)] hover:text-white transition-colors text-sm">
-          ← Amigos
+        <Link href="/friends" aria-label="Volver a chats" className="text-[var(--muted-foreground)] hover:text-white transition-colors text-lg leading-none px-1">
+          ←
         </Link>
         <Avatar image={friend.image} name={friend.name} size="md" />
         <div>
@@ -76,6 +76,17 @@ export default async function DirectMessagePage({ params }: Props) {
           <p className="text-xs text-[var(--muted-foreground)]">@{friend.username ?? "—"} · <span className="text-yellow-400" aria-hidden>★</span> {friend.reputation.toFixed(1)}</p>
           {staffMode && !friendship && <p className="text-[11px] text-amber-300 mt-0.5">Escribes como moderador: el mensaje sale marcado y queda en el registro.</p>}
         </div>
+        <details className="ml-auto relative">
+          <summary aria-label="Más opciones" className="list-none cursor-pointer px-2 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-white text-xl leading-none [&::-webkit-details-marker]:hidden">⋮</summary>
+          <div className="absolute right-0 top-9 z-20 w-48 rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-1 shadow-xl">
+            <Link href={`/players/${friend.id}`} className="block px-3 py-2 rounded-lg text-sm text-white hover:bg-[var(--muted)]">Ver perfil</Link>
+            {friendship && (
+              <form action={removeFriendAction.bind(null, friendship.id)}>
+                <button className="w-full text-left px-3 py-2 rounded-lg text-sm text-red-300 hover:bg-[var(--muted)]">Eliminar amigo</button>
+              </form>
+            )}
+          </div>
+        </details>
       </div>
 
       <DirectChat
