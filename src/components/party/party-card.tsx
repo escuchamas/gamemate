@@ -38,6 +38,7 @@ interface PartyCardProps {
   gameLabel?: string | null;
   pokemonGame?: string | null;
   pokemonMode?: string | null;
+  media?: { title: string; posterUrl: string | null } | null;
   creatorName: string | null;
   creatorImage?: string | null;
   createdAt: Date;
@@ -68,11 +69,13 @@ export function PartyCard({
   gameLabel,
   pokemonGame,
   pokemonMode,
+  media,
   creatorName,
   creatorImage,
   createdAt,
 }: PartyCardProps) {
-  const cover = GAME_COVERS[game];
+  // En «ver juntos» la portada es la del título (CDN de AniList / TVmaze, sin optimizar)
+  const cover = media?.posterUrl ?? GAME_COVERS[game];
 
   return (
     <Link href={`/parties/${id}`} className="block group">
@@ -83,8 +86,9 @@ export function PartyCard({
           <div className="relative h-28 w-full overflow-hidden">
             <Image
               src={cover}
-              alt={GAME_LABELS[game]}
+              alt={media ? `Portada de ${media.title}` : GAME_LABELS[game]}
               fill
+              unoptimized={!!media?.posterUrl}
               className="object-cover transition-transform duration-500 group-hover:scale-105"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
@@ -125,7 +129,7 @@ export function PartyCard({
           {/* Tags */}
           <div className="flex flex-wrap gap-1.5">
             <Badge variant="primary">{SKILL_LABELS[skillLevel]}</Badge>
-            <Badge variant="default">{game === "OTHER" && gameLabel ? gameLabel : game === "POKEMON" && pokemonGame ? `Pokémon ${pokemonGame}` : GAME_LABELS[game]}</Badge>
+            <Badge variant="default">{game === "OTHER" && gameLabel ? gameLabel : game === "POKEMON" && pokemonGame ? `Pokémon ${pokemonGame}` : media ? `📺 ${media.title}` : GAME_LABELS[game]}</Badge>
             {pokemonMode && <Badge variant="default">{POKEMON_MODE_LABELS[pokemonMode]?.split(" (")[0]}</Badge>}
             <Badge variant="default">{LANGUAGE_FLAG[language] ?? language.toUpperCase()}</Badge>
             {minecraftVersion && <Badge variant="default">{MINECRAFT_VERSION_LABELS[minecraftVersion]}</Badge>}

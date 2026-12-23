@@ -3,6 +3,7 @@ export const GAME_LABELS = {
   PROJECT_ZOMBOID: "Project Zomboid",
   LEAGUE_OF_LEGENDS: "League of Legends",
   POKEMON: "Pokémon",
+  WATCH: "Ver series y anime",
   OTHER: "Otro juego",
 } as const;
 
@@ -11,6 +12,7 @@ export const GAME_ICONS = {
   PROJECT_ZOMBOID: "🧟",
   LEAGUE_OF_LEGENDS: "⚔️",
   POKEMON: "🔴",
+  WATCH: "📺",
   OTHER: "🎮",
 } as const;
 
@@ -71,6 +73,12 @@ export const SKILL_CRITERIA = {
     ADVANCED: "Terminas Nuzlockes con frecuencia, calculas daños y planificas los combates contra líderes.",
     EXPERT: "Hardcore Nuzlocke, romhacks difíciles (Radical Red, Emerald Kaizo…) y reglas estrictas sin problema.",
   },
+  WATCH: {
+    BEGINNER: "La veo por primera vez y no sé nada de la historia. Cero spoilers, por favor.",
+    INTERMEDIATE: "He visto algo o conozco la historia por encima.",
+    ADVANCED: "La estoy volviendo a ver o he leído el manga / los libros.",
+    EXPERT: "Fan total: me sé el lore y me encanta comentar teorías.",
+  },
   OTHER: {
     BEGINNER: "Llevo poco tiempo, aún aprendo las mecánicas básicas del juego",
     INTERMEDIATE: "Conozco lo fundamental y me defiendo con soltura",
@@ -99,6 +107,7 @@ export const SKILL_CRITERIA = {
 
 export const POPULAR_MODPACKS = {
   POKEMON: [] as string[],
+  WATCH: [] as string[],
   OTHER: [] as string[],
   MINECRAFT: [
     "RLCraft",
@@ -171,6 +180,16 @@ export const DEFAULT_RULES = {
     { category: "GAMEPLAY" as const, text: "Tope de nivel: no superar el nivel del as del próximo líder", isRequired: false },
     { category: "COMMUNICATION" as const, text: "Avanzar al mismo ritmo y avisar antes de cada líder de gimnasio", isRequired: false },
     { category: "COMMUNICATION" as const, text: "Compartir capturas y muertes en el chat de la party", isRequired: false },
+  ],
+  WATCH: [
+    { category: "BEHAVIOR" as const, text: "Cero spoilers de capítulos que el grupo aún no ha visto", isRequired: true },
+    { category: "BEHAVIOR" as const, text: "Cada uno lo ve en una plataforma legal; no se comparten enlaces piratas", isRequired: true },
+    { category: "BEHAVIOR" as const, text: "Respetar las opiniones y teorías de los demás", isRequired: true },
+    { category: "GAMEPLAY" as const, text: "Seguir el ritmo acordado de capítulos por semana", isRequired: false },
+    { category: "GAMEPLAY" as const, text: "No adelantarse: se comenta solo hasta el último capítulo del grupo", isRequired: false },
+    { category: "GAMEPLAY" as const, text: "Quien haya visto la obra original (manga, libros) lo avisa y no adelanta nada", isRequired: false },
+    { category: "COMMUNICATION" as const, text: "Comentar cada capítulo en el chat de la party después de verlo", isRequired: false },
+    { category: "COMMUNICATION" as const, text: "Avisar si te vas a retrasar para que el grupo te espere", isRequired: false },
   ],
   OTHER: [
     { category: "BEHAVIOR" as const, text: "Tratar a todos los jugadores con respeto", isRequired: true },
@@ -336,6 +355,19 @@ export const PLAYER_TAGS = {
     "Con voz",
     "Directo / stream",
     "Principiantes bienvenidos",
+    "Fines de semana",
+  ],
+  WATCH: [
+    "Anime",
+    "Series",
+    "Primera vez",
+    "Re-visionado",
+    "Versión original subtitulada",
+    "Doblado",
+    "Teorías",
+    "Sin spoilers",
+    "Llamada mientras vemos",
+    "Un capítulo al día",
     "Fines de semana",
   ],
   OTHER: [
@@ -544,6 +576,7 @@ export const LANGUAGE_FLAG: Record<string, string> = {
 // IDs de hitos de progreso por juego (las labels están en i18n)
 export const GAME_MILESTONES = {
   POKEMON: ["START", "BADGE_2", "BADGE_4", "BADGE_6", "BADGE_8", "ELITE_FOUR", "CHAMPION"],
+  WATCH: ["START", "QUARTER", "HALF", "THREE_QUARTERS", "FINALE", "DONE"],
   OTHER: [] as string[],
   MINECRAFT: [
     "START",
@@ -597,4 +630,17 @@ export const POKEMON_GAMES = [
   "Radical Red (romhack)",
   "Emerald Kaizo (romhack)",
   "Renegade Platinum (romhack)",
+] as const;
+
+// Ver juntos: tipo de título y ritmos sugeridos
+export const MEDIA_KIND_LABELS: Record<string, string> = {
+  ANIME: "Anime",
+  SERIES: "Serie",
+};
+
+export const WATCH_PACES = [
+  "1 capítulo al día",
+  "2-3 capítulos por semana",
+  "1 capítulo por semana (al ritmo de emisión)",
+  "Maratón de fin de semana",
 ] as const;

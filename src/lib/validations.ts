@@ -50,7 +50,7 @@ export const createPartySchema = z.object({
     .string()
     .max(300, { error: "La descripción no puede superar 300 caracteres" })
     .optional(),
-  game: z.enum(["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS", "POKEMON", "OTHER"], {
+  game: z.enum(["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS", "POKEMON", "WATCH", "OTHER"], {
     error: "Selecciona un juego",
   }),
   skillLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"], {
@@ -65,6 +65,9 @@ export const createPartySchema = z.object({
   serverInfo: z.string().max(200).optional(),
   pokemonGame: z.string().trim().max(60, { error: "El nombre del juego es demasiado largo" }).optional(),
   pokemonMode: z.enum(["DUALOCKE", "SOUL_LINK", "NUZLOCKE_COOP", "RACE"]).optional(),
+  mediaSource: z.enum(["anilist", "tvmaze"]).optional(),
+  mediaExternalId: z.string().regex(/^\d{1,10}$/).optional(),
+  watchPace: z.string().trim().max(60).optional(),
   selectedRules: z.array(z.string()),
   customRules: z.array(
     z.object({
@@ -75,7 +78,7 @@ export const createPartySchema = z.object({
 });
 
 export const gameProfileSchema = z.object({
-  game: z.enum(["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS", "POKEMON", "OTHER"]),
+  game: z.enum(["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS", "POKEMON", "WATCH", "OTHER"]),
   skillLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"]),
   playtimeHours: z.number().int().min(0).max(99999).optional(),
   modded: z.boolean(),

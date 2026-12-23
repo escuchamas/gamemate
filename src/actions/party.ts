@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth";
+import { getMedia } from "@/lib/media";
 import { prisma } from "@/lib/prisma";
 import { createPartySchema } from "@/lib/validations";
 import { DEFAULT_RULES } from "@/lib/constants";
@@ -50,6 +51,9 @@ export async function createPartyAction(
     gameLabel: formData.get("gameLabel") as string || undefined,
     pokemonGame: (formData.get("pokemonGame") as string) || undefined,
     pokemonMode: (formData.get("pokemonMode") as string) || undefined,
+    mediaSource: (formData.get("mediaSource") as string) || undefined,
+    mediaExternalId: (formData.get("mediaExternalId") as string) || undefined,
+    watchPace: (formData.get("watchPace") as string) || undefined,
     minAge: formData.get("minAge") ? Number(formData.get("minAge")) : undefined,
     maxAge: formData.get("maxAge") ? Number(formData.get("maxAge")) : undefined,
     selectedRules: selectedRulesRaw ? JSON.parse(selectedRulesRaw as string) : [],
@@ -66,6 +70,23 @@ export async function createPartyAction(
 
   if (data.minPlayers > data.maxPlayers) {
     return { error: "El mínimo no puede ser mayor que el máximo" };
+  }
+
+  // Ver juntos: el título se pide a la fuente desde aquí (no nos fiamos del navegador)
+  // y se guarda una sola vez por fuente + id.
+  let mediaId: string | null = null;
+  if (data.game === "WATCH") {
+    if (!data.mediaSource || !data.mediaExternalId) return { error: "Elige la serie o el anime" };
+    const m = await getMedia(data.mediaSource, data.mediaExternalId).catch(() => null);
+    if (!m) return { error: "No hemos podido cargar ese título, prueba de nuevo" };
+    const { source, externalId, ...fields } = m;
+    const saved = await prisma.mediaTitle.upsert({
+      where: { source_externalId: { source, externalId } },
+      create: { source, externalId, ...fields },
+      update: { ...fields, syncedAt: new Date() },
+      select: { id: true },
+    });
+    mediaId = saved.id;
   }
 
   const gameRules = DEFAULT_RULES[data.game as keyof typeof DEFAULT_RULES] ?? [];
@@ -94,6 +115,8 @@ export async function createPartyAction(
       gameLabel: (raw as any).gameLabel ?? null,
       pokemonGame: data.game === "POKEMON" ? data.pokemonGame ?? null : null,
       pokemonMode: data.game === "POKEMON" ? data.pokemonMode ?? null : null,
+      mediaId,
+      watchPace: data.game === "WATCH" ? data.watchPace ?? null : null,
       minAge: (raw as any).minAge ?? null,
       maxAge: (raw as any).maxAge ?? null,
       creatorId: session.user.id,

@@ -15,6 +15,7 @@ export async function generateMetadata({
     where: { id },
     select: {
       name: true, description: true, game: true, skillLevel: true, maxPlayers: true, status: true, pokemonGame: true, pokemonMode: true,
+      media: { select: { title: true, posterUrl: true } },
       creator: { select: { email: true } },
     },
   });
@@ -25,7 +26,7 @@ export async function generateMetadata({
   const isEs = locale === "es";
   const gameLabel = party.game === "POKEMON" && party.pokemonMode
     ? `${POKEMON_MODE_LABELS[party.pokemonMode]?.split(" (")[0] ?? "Pokémon"} de Pokémon${party.pokemonGame ? ` ${party.pokemonGame}` : ""}`
-    : GL[party.game as keyof typeof GL] ?? party.game;
+    : party.media ? `ver ${party.media.title}` : GL[party.game as keyof typeof GL] ?? party.game;
   const skillLabel = SL[party.skillLevel as keyof typeof SL] ?? party.skillLevel;
   const title = isEs
     ? `${party.name} – Party de ${gameLabel}`
@@ -98,6 +99,7 @@ export default async function PartyPage({ params }: PartyPageProps) {
   const party = await prisma.party.findUnique({
     where: { id },
     include: {
+      media: true,
       creator: { select: { id: true, name: true, username: true } },
       members: {
         include: {
@@ -175,12 +177,22 @@ export default async function PartyPage({ params }: PartyPageProps) {
         <div className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-6">
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="flex items-center gap-3">
-              <span className="text-3xl">{GAME_ICONS[party.game]}</span>
+              {party.media?.posterUrl ? (
+                <img src={party.media.posterUrl} alt={`Portada de ${party.media.title}`} width={64} height={96} className="w-16 h-24 rounded-lg object-cover border border-[var(--card-border)] flex-shrink-0" />
+              ) : (
+                <span className="text-3xl">{GAME_ICONS[party.game]}</span>
+              )}
               <div>
                 <h1 className="text-xl font-bold text-white">{party.name}</h1>
                 <p className="text-sm text-[var(--muted-foreground)]">
-                  {party.game === "POKEMON" && party.pokemonGame ? `Pokémon ${party.pokemonGame}` : GAME_LABELS[party.game]} · {SKILL_LABELS[party.skillLevel]}
+                  {party.game === "POKEMON" && party.pokemonGame ? `Pokémon ${party.pokemonGame}` : party.media ? party.media.title : GAME_LABELS[party.game]} · {SKILL_LABELS[party.skillLevel]}
                 </p>
+                {party.media && (
+                  <p className="text-xs text-[var(--muted-foreground)] mt-1">
+                    {[party.media.kind === "ANIME" ? "Anime" : "Serie", party.media.year, party.media.episodes ? `${party.media.episodes} capítulos` : party.media.seasons ? `${party.media.seasons} temporadas` : null, party.watchPace].filter(Boolean).join(" · ")}
+                    {" · "}Datos: <a href={party.media.source === "anilist" ? `https://anilist.co/anime/${party.media.externalId}` : `https://www.tvmaze.com/shows/${party.media.externalId}`} target="_blank" rel="noopener" className="underline">{party.media.source === "anilist" ? "AniList" : "TVmaze"}</a>
+                  </p>
+                )}
               </div>
             </div>
             <Badge variant={statusVariant[party.status]}>

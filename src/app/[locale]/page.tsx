@@ -50,6 +50,7 @@ const GAMES = [
   { key: "lol", href: "/league-of-legends", img: "/games/lol.jpg", title: "League of Legends" },
   { key: "pz", href: "/project-zomboid", img: "/games/PZ.jpg", title: "Project Zomboid" },
   { key: "pokemon", href: "/pokemon", img: "/games/pokemon.jpg", title: "Pokémon" },
+  { key: "watch", href: "/ver-series-y-anime", img: "/games/ver-juntos.jpg", title: "Series y anime" },
 ] as const;
 
 // Generada por adelantado y renovada cada 5 minutos (la sala de espera muestra una party real).
@@ -122,7 +123,7 @@ export default async function LandingPage({
                 <div className="home-game-body">
                   <h3 className="home-h3">{g.title}</h3>
                   <p className="home-p">{t(`games.${g.key}`)}</p>
-                  <span className="home-game-cta">{t("games.cta", { game: g.title })}</span>
+                  <span className="home-game-cta">{g.key === "watch" ? t("games.ctaWatch") : t("games.cta", { game: g.title })}</span>
                 </div>
               </Link>
             ))}

@@ -263,6 +263,14 @@
       "BADGE_8": "🏆 8 medallas — rumbo a la Liga",
       "ELITE_FOUR": "⚔️ Alto Mando",
       "CHAMPION": "👑 ¡Campeones!"
+    },
+    "WATCH": {
+      "START": "🍿 A punto de empezar",
+      "QUARTER": "▶️ Primer cuarto",
+      "HALF": "⏯️ Por la mitad",
+      "THREE_QUARTERS": "🔥 Recta final",
+      "FINALE": "😱 Último capítulo",
+      "DONE": "🏁 ¡Terminada!"
     }
   },
   "skill": {
@@ -276,6 +284,7 @@
     "PROJECT_ZOMBOID": "Project Zomboid",
     "LEAGUE_OF_LEGENDS": "League of Legends",
     "POKEMON": "Pokémon",
+    "WATCH": "Ver series y anime",
     "OTHER": "Otro juego"
   },
   "footer": {
@@ -345,7 +354,9 @@
       "lol": "Duo para ranked, premade 5v5, Clash o ARAM con gente de tu elo.",
       "pz": "Roleplay, PvE, hardcore y servidores en español.",
       "cta": "Buscar compañeros de {game}",
-      "pokemon": "Dualocke, Soul Link y Nuzlocke en grupo: busca con quién hacer el reto."
+      "pokemon": "Dualocke, Soul Link y Nuzlocke en grupo: busca con quién hacer el reto.",
+      "watch": "Ver series y anime en grupo para comentar cada capítulo sin spoilers.",
+      "ctaWatch": "Buscar gente para ver series y anime"
     },
     "serversNote": "¿Tienes un servidor de Minecraft o Project Zomboid?",
     "serversNoteLink": "Publícalo gratis en el tablón"

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { MediaPicker } from "@/components/party/media-picker";
+import type { MediaKind, MediaResult } from "@/lib/media";
 import { createPartyWizardAction } from "@/actions/party";
 import {
   SKILL_CRITERIA,
@@ -8,6 +10,7 @@ import {
   MINECRAFT_VERSION_LABELS,
   POKEMON_MODE_LABELS,
   POKEMON_GAMES,
+  WATCH_PACES,
   LOL_ROLE_LABELS,
   LOL_RANK_LABELS,
   DEFAULT_RULES,
@@ -15,7 +18,7 @@ import {
   LANGUAGES,
 } from "@/lib/constants";
 
-type Game = "MINECRAFT" | "PROJECT_ZOMBOID" | "LEAGUE_OF_LEGENDS" | "POKEMON" | "OTHER";
+type Game = "MINECRAFT" | "PROJECT_ZOMBOID" | "LEAGUE_OF_LEGENDS" | "POKEMON" | "WATCH" | "OTHER";
 type SkillLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "EXPERT";
 
 interface WizardData {
@@ -23,6 +26,9 @@ interface WizardData {
   gameLabel: string;
   pokemonGame: string;
   pokemonMode: string;
+  mediaKind: MediaKind;
+  media: MediaResult | null;
+  watchPace: string;
   name: string;
   description: string;
   skillLevel: SkillLevel | "";
@@ -45,6 +51,7 @@ const GAME_OPTIONS = [
   { value: "PROJECT_ZOMBOID" as Game, label: "Project Zomboid", emoji: "🧟", desc: "Supervivencia cooperativa" },
   { value: "LEAGUE_OF_LEGENDS" as Game, label: "League of Legends", emoji: "⚔️", desc: "Ranked, normal, ARAM..." },
   { value: "POKEMON" as Game, label: "Pokémon", emoji: "🔴", desc: "Dualocke, Soul Link, Nuzlocke en grupo..." },
+  { value: "WATCH" as Game, label: "Ver series y anime", emoji: "📺", desc: "Verlas en grupo y comentar cada capítulo" },
   { value: "OTHER" as Game, label: "Otro juego", emoji: "🎮", desc: "Valheim, Deep Rock, Phasmophobia..." },
 ];
 
@@ -55,19 +62,27 @@ const SKILL_OPTIONS: { value: SkillLevel; label: string; sub: string }[] = [
   { value: "EXPERT", label: "Experto", sub: "Domino todo, busco gente al mismo nivel" },
 ];
 
+const WATCH_LEVEL_LABELS: Record<SkillLevel, string> = {
+  BEGINNER: "Primera vez",
+  INTERMEDIATE: "Algo he visto",
+  ADVANCED: "Re-visionado",
+  EXPERT: "Fan del lore",
+};
+
 function buildSteps(game: Game | ""): string[] {
   if (!game) return ["game"];
   if (game === "MINECRAFT") return ["game", "name", "description", "mc_version", "skill", "players", "language", "mods", "rules", "summary"];
   if (game === "PROJECT_ZOMBOID") return ["game", "name", "description", "skill", "players", "language", "mods", "rules", "summary"];
   if (game === "LEAGUE_OF_LEGENDS") return ["game", "name", "description", "lol_roles", "lol_ranks", "skill", "players", "language", "rules", "summary"];
   if (game === "POKEMON") return ["game", "pkm_mode", "pkm_game", "name", "description", "skill", "players", "language", "rules", "summary"];
+  if (game === "WATCH") return ["game", "watch_kind", "watch_search", "watch_pace", "name", "description", "skill", "players", "language", "rules", "summary"];
   if (game === "OTHER") return ["game", "game_label", "name", "description", "skill", "players", "language", "rules", "summary"];
   return ["game"];
 }
 
 export function CreatePartyWizard() {
   const [data, setData] = useState<WizardData>({
-    game: "", gameLabel: "", pokemonGame: "", pokemonMode: "", name: "", description: "", skillLevel: "",
+    game: "", gameLabel: "", pokemonGame: "", pokemonMode: "", mediaKind: "ANIME", media: null, watchPace: "", name: "", description: "", skillLevel: "",
     minPlayers: 2, maxPlayers: 4, language: "es",
     minecraftVersion: "", lolRoles: [], lolRankMin: "", lolRankMax: "",
     modded: false, modTags: [], modsNote: "", serverInfo: "",
@@ -100,6 +115,7 @@ export function CreatePartyWizard() {
     if (currentStep === "game_label" && !data.gameLabel.trim()) { setError("Escribe el nombre del juego."); return; }
     if (currentStep === "pkm_mode" && !data.pokemonMode) { setError("Elige una modalidad."); return; }
     if (currentStep === "pkm_game" && !data.pokemonGame.trim()) { setError("Elige o escribe el juego."); return; }
+    if (currentStep === "watch_search" && !data.media) { setError("Elige un título de la lista."); return; }
     if (currentStep === "name" && !data.name.trim()) { setError("El nombre es obligatorio."); return; }
     if (currentStep === "skill" && !data.skillLevel) { setError("Selecciona un nivel."); return; }
     if (currentStep === "mc_version" && !data.minecraftVersion) { setError("Selecciona la versión."); return; }
@@ -276,6 +292,83 @@ export function CreatePartyWizard() {
           </div>
         )}
 
+        {/* VER JUNTOS: TIPO */}
+        {currentStep === "watch_kind" && (
+          <div className="flex flex-col gap-5">
+            <div>
+              <h2 className="text-2xl font-bold text-white">¿Qué vais a ver?</h2>
+              <p className="text-sm text-[var(--muted-foreground)] mt-1">Después lo buscas por su nombre.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {([["ANIME", "🍥", "Anime"], ["SERIES", "🎬", "Serie"]] as const).map(([value, emoji, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => { setData((d) => ({ ...d, mediaKind: value, media: d.mediaKind === value ? d.media : null })); go("forward"); }}
+                  className={`flex flex-col items-center gap-2 p-5 rounded-xl border transition-all ${
+                    data.mediaKind === value
+                      ? "bg-orange-600/15 border-orange-500 text-white"
+                      : "bg-[var(--card)] border-[var(--card-border)] hover:border-orange-500/40 text-white"
+                  }`}
+                >
+                  <span className="text-3xl">{emoji}</span>
+                  <span className="font-semibold">{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* VER JUNTOS: BUSCAR TÍTULO */}
+        {currentStep === "watch_search" && (
+          <div className="flex flex-col gap-5">
+            <div>
+              <h2 className="text-2xl font-bold text-white">{data.mediaKind === "ANIME" ? "Busca el anime" : "Busca la serie"}</h2>
+              <p className="text-sm text-[var(--muted-foreground)] mt-1">Toca la portada correcta.</p>
+            </div>
+            <MediaPicker
+              kind={data.mediaKind}
+              selected={data.media}
+              onSelect={(m) => setData((d) => ({ ...d, media: m, name: d.name || `Viendo ${m.title}`.slice(0, 50) }))}
+            />
+          </div>
+        )}
+
+        {/* VER JUNTOS: RITMO */}
+        {currentStep === "watch_pace" && (
+          <div className="flex flex-col gap-5">
+            <div>
+              <h2 className="text-2xl font-bold text-white">¿A qué ritmo?</h2>
+              <p className="text-sm text-[var(--muted-foreground)] mt-1">Opcional, pero evita que alguien se quede atrás (o se adelante y lo cuente todo).</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {WATCH_PACES.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => set("watchPace", p)}
+                  className={`px-3 py-1.5 rounded-full border text-sm transition-all ${
+                    data.watchPace === p
+                      ? "bg-orange-600/15 border-orange-500 text-white"
+                      : "bg-[var(--card)] border-[var(--card-border)] hover:border-orange-500/40 text-white"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={data.watchPace}
+              onChange={(e) => set("watchPace", e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && next()}
+              placeholder="Otro: los martes y jueves a las 22:00…"
+              maxLength={60}
+              className="w-full px-4 py-3 rounded-xl bg-[var(--muted)] border border-[var(--card-border)] text-white placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-orange-500 text-base"
+            />
+          </div>
+        )}
+
         {/* NAME */}
         {currentStep === "name" && (
           <div className="flex flex-col gap-5">
@@ -408,7 +501,7 @@ export function CreatePartyWizard() {
         {currentStep === "skill" && (
           <div className="flex flex-col gap-5">
             <div>
-              <h2 className="text-2xl font-bold text-white">¿Qué nivel buscas en los compañeros?</h2>
+              <h2 className="text-2xl font-bold text-white">{data.game === "WATCH" ? "¿Cuánto conocéis la historia?" : "¿Qué nivel buscas en los compañeros?"}</h2>
               <p className="text-sm text-[var(--muted-foreground)] mt-1">Sé honesto — mejor empezar con las expectativas claras.</p>
             </div>
             <div className="flex flex-col gap-3">
@@ -427,7 +520,7 @@ export function CreatePartyWizard() {
                         : "bg-[var(--card)] border-[var(--card-border)] hover:border-orange-500/40"
                     }`}
                   >
-                    <span className="font-semibold text-white">{s.label}</span>
+                    <span className="font-semibold text-white">{data.game === "WATCH" ? WATCH_LEVEL_LABELS[s.value] : s.label}</span>
                     <span className="text-xs text-[var(--muted-foreground)]">{criteria ?? s.sub}</span>
                   </button>
                 );
@@ -626,6 +719,11 @@ export function CreatePartyWizard() {
                   {data.game === "OTHER" && data.gameLabel && (
                     <p className="text-xs text-[var(--muted-foreground)]">{data.gameLabel}</p>
                   )}
+                  {data.game === "WATCH" && data.media && (
+                    <p className="text-xs text-[var(--muted-foreground)]">
+                      {data.media.title}{data.watchPace && ` · ${data.watchPace}`}
+                    </p>
+                  )}
                   {data.game === "POKEMON" && (
                     <p className="text-xs text-[var(--muted-foreground)]">
                       {POKEMON_MODE_LABELS[data.pokemonMode]?.split(" (")[0]} · {data.pokemonGame}
@@ -674,12 +772,12 @@ export function CreatePartyWizard() {
           </button>
         )}
 
-        {currentStep !== "game" && currentStep !== "mc_version" && currentStep !== "skill" && currentStep !== "language" && (
+        {currentStep !== "game" && currentStep !== "mc_version" && currentStep !== "watch_kind" && currentStep !== "skill" && currentStep !== "language" && (
           <div className="flex-1" />
         )}
 
         {/* Skip for optional steps */}
-        {(currentStep === "description" || currentStep === "lol_roles" || currentStep === "lol_ranks" || currentStep === "mods" || currentStep === "rules") && (
+        {(currentStep === "description" || currentStep === "watch_pace" || currentStep === "lol_roles" || currentStep === "lol_ranks" || currentStep === "mods" || currentStep === "rules") && (
           <button
             type="button"
             onClick={skip}
@@ -689,7 +787,7 @@ export function CreatePartyWizard() {
           </button>
         )}
 
-        {currentStep !== "game" && currentStep !== "mc_version" && currentStep !== "skill" && currentStep !== "language" && (
+        {currentStep !== "game" && currentStep !== "mc_version" && currentStep !== "watch_kind" && currentStep !== "skill" && currentStep !== "language" && (
           <button
             type="button"
             onClick={next}
@@ -707,6 +805,9 @@ export function CreatePartyWizard() {
         <input name="gameLabel" value={data.gameLabel} readOnly />
         <input name="pokemonGame" value={data.pokemonGame} readOnly />
         <input name="pokemonMode" value={data.pokemonMode} readOnly />
+        <input name="mediaSource" value={data.media?.source ?? ""} readOnly />
+        <input name="mediaExternalId" value={data.media?.externalId ?? ""} readOnly />
+        <input name="watchPace" value={data.watchPace} readOnly />
         <input name="description" value={data.description} readOnly />
         <input name="game" value={data.game} readOnly />
         <input name="skillLevel" value={data.skillLevel} readOnly />

@@ -17,6 +17,7 @@ export async function PublicHeader() {
         <Link href="/league-of-legends" className="home-link">League of Legends</Link>
         <Link href="/project-zomboid" className="home-link">Project Zomboid</Link>
         <Link href="/pokemon" className="home-link">Pokémon</Link>
+        <Link href="/ver-series-y-anime" className="home-link">Series y anime</Link>
         <Link href="/guias" className="home-link">{tNav("guides")}</Link>
       </nav>
       <nav className="flex items-center gap-2.5 sm:gap-4">
