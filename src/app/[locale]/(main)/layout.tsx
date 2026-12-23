@@ -4,6 +4,7 @@ import { OnboardingModal } from "@/components/onboarding/onboarding-modal";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
+import { BottomNav } from "@/components/layout/bottom-nav";
 
 export default async function MainLayout({
   children,
@@ -12,6 +13,7 @@ export default async function MainLayout({
 }) {
   const session = await auth();
   let showOnboarding = false;
+  let counts: { friends: number; notifications: number } | null = null;
 
   if (session?.user?.id) {
     const [user, gamerProfile] = await Promise.all([
@@ -31,6 +33,11 @@ export default async function MainLayout({
     if (!user?.emailVerified) redirect("/verify-email");
     if (user?.needsOnboarding) redirect("/setup");
     showOnboarding = !gamerProfile;
+    const [friends, notifications] = await Promise.all([
+      prisma.friendship.count({ where: { receiverId: session.user.id, status: "PENDING" } }),
+      prisma.notification.count({ where: { userId: session.user.id, read: false } }),
+    ]);
+    counts = { friends, notifications };
   }
 
   return (
@@ -40,7 +47,10 @@ export default async function MainLayout({
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8">
         {children}
       </main>
-      <Footer />
+      <div className={counts ? "has-bnav" : undefined}>
+        <Footer />
+      </div>
+      {counts && <BottomNav friendRequests={counts.friends} notifications={counts.notifications} />}
     </>
   );
 }
