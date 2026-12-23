@@ -110,7 +110,11 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
       <ProfileCompletion steps={completion} />
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-white whitespace-nowrap">{t("title")}</h1>
+        {/* El dato es el título: cuántas parties hay (con los filtros puestos) */}
+        <h1 className="min-w-0 leading-tight">
+          <span className="block text-2xl font-extrabold text-white tabular-nums">{parties.length} {parties.length === 1 ? "party" : "parties"}</span>
+          <span className="block text-xs text-[var(--muted-foreground)]">{isMine ? (parties.length === 1 ? "activa tuya" : "activas tuyas") : "esperando jugadores"}</span>
+        </h1>
         <div className="flex items-center gap-2">
           <Link href="/descubrir" className="disc-fun" title="Desliza parties: derecha para apuntarte, izquierda para pasar">
             <span className="disc-fun-cards" aria-hidden><span /><span /><span><Heart className="disc-heart" /></span></span>
@@ -146,12 +150,6 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
       {/* Filters — only on "all" tab */}
       {!isMine && <PartiesFilter game={params.game} skill={params.skill} status={params.status} />}
 
-      {/* Count */}
-      <p className="text-sm text-[var(--muted-foreground)] -mt-2">
-        {isMine
-          ? t("myActive", { count: parties.length })
-          : t("waiting", { count: parties.length })}
-      </p>
 
       {parties.length === 0 ? (
         <div className="text-center py-16 text-[var(--muted-foreground)]">
