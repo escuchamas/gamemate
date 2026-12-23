@@ -2,12 +2,13 @@
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
-import { Users, Layers, Server, Gamepad2, History, Plus, LayoutGrid } from "lucide-react";
+import { Home, Users, Layers, Server, Gamepad2, History, Plus, LayoutGrid } from "lucide-react";
 import { GameIcon } from "@/components/game-icon";
 
 export type SideGame = { value: string; label: string; open: number };
 
 const SECTIONS = [
+  { href: "/inicio", label: "Inicio", Icon: Home },
   { href: "/parties", label: "Parties", Icon: Users },
   { href: "/descubrir", label: "Descubrir", Icon: Layers },
   { href: "/servers", label: "Servidores", Icon: Server },
