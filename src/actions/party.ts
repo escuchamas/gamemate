@@ -12,6 +12,7 @@ import { Resend } from "resend";
 import { sendJoinRequestEmail, sendNoticeEmails, DEMO_EMAIL_DOMAIN } from "@/lib/emails";
 import { isValidSchedule, WEEKDAYS } from "@/lib/schedule";
 import { XP_RULES, VERIFY_DAYS } from "@/lib/xp";
+import { getGame } from "@/lib/igdb";
 
 type ActionResult = { error?: string; success?: string; partyId?: string };
 
@@ -65,6 +66,10 @@ export async function createPartyAction(
     customRules: customRulesRaw ? JSON.parse(customRulesRaw as string) : [],
   };
 
+  // Juego elegido en el buscador: lo comprobamos en IGDB (nombre y portada oficiales, no lo que diga el navegador)
+  const igdbRaw = Number(formData.get("igdbId"));
+  const igdbGame = Number.isInteger(igdbRaw) && igdbRaw > 0 ? await getGame(igdbRaw).catch(() => null) : null;
+
   const parsed = createPartySchema.safeParse(raw);
   if (!parsed.success) {
     const firstError = parsed.error.issues[0]?.message ?? "Datos inválidos";
@@ -117,7 +122,9 @@ export async function createPartyAction(
       modTags: data.modTags ?? [],
       modsNote: data.modsNote,
       serverInfo: data.serverInfo,
-      gameLabel: (raw as any).gameLabel ?? null,
+      gameLabel: (raw as any).gameLabel ?? (data.game === "OTHER" && igdbGame ? igdbGame.name : null),
+      igdbId: igdbGame?.igdbId ?? null,
+      coverImageId: igdbGame?.coverImageId ?? null,
       pokemonGame: data.game === "POKEMON" ? data.pokemonGame ?? null : null,
       pokemonMode: data.game === "POKEMON" ? data.pokemonMode ?? null : null,
       mediaId,

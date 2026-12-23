@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { MediaPicker } from "@/components/party/media-picker";
 import { GameIcon } from "@/components/game-icon";
+import { GamePicker } from "./game-picker";
 import { FeatureIcon } from "@/components/ui/feature-icon";
 import { Sparkles, Clapperboard } from "lucide-react";
 import type { MediaKind, MediaResult } from "@/lib/media";
@@ -28,6 +29,8 @@ type SkillLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "EXPERT";
 interface WizardData {
   game: Game | "";
   gameLabel: string;
+  igdbId: number | null;
+  coverImageId: string | null;
   pokemonGame: string;
   pokemonMode: string;
   mediaKind: MediaKind;
@@ -77,7 +80,7 @@ const WATCH_LEVEL_LABELS: Record<SkillLevel, string> = {
 
 type Category = "" | "PLAY" | "WATCH";
 
-function buildSteps(category: Category, game: Game | ""): string[] {
+function buildSteps(category: Category, game: Game | "", fromSearch = false): string[] {
   if (!category) return ["category"];
   if (category === "WATCH") return ["category", "watch_kind", "watch_search", "watch_pace", "name", "description", "skill", "players", "schedule", "language", "rules", "summary"];
   const rest: Partial<Record<Game, string[]>> = {
@@ -85,14 +88,15 @@ function buildSteps(category: Category, game: Game | ""): string[] {
     PROJECT_ZOMBOID: ["name", "description", "skill", "players", "schedule", "language", "mods", "rules", "summary"],
     LEAGUE_OF_LEGENDS: ["name", "description", "lol_roles", "lol_ranks", "skill", "players", "schedule", "language", "rules", "summary"],
     POKEMON: ["pkm_mode", "pkm_game", "name", "description", "skill", "players", "schedule", "language", "rules", "summary"],
-    OTHER: ["game_label", "name", "description", "skill", "players", "schedule", "language", "rules", "summary"],
+    // Elegido en el buscador: ya sabemos el nombre, no hace falta escribirlo
+    OTHER: [...(fromSearch ? [] : ["game_label"]), "name", "description", "skill", "players", "schedule", "language", "rules", "summary"],
   };
   return ["category", "game", ...((game && rest[game]) || [])];
 }
 
 export function CreatePartyWizard() {
   const [data, setData] = useState<WizardData>({
-    game: "", gameLabel: "", pokemonGame: "", pokemonMode: "", mediaKind: "ANIME", media: null, watchPace: "", weeklyDay: null, weeklyTime: "22:00", name: "", description: "", skillLevel: "",
+    game: "", gameLabel: "", igdbId: null, coverImageId: null, pokemonGame: "", pokemonMode: "", mediaKind: "ANIME", media: null, watchPace: "", weeklyDay: null, weeklyTime: "22:00", name: "", description: "", skillLevel: "",
     minPlayers: 2, maxPlayers: 4, language: "es",
     minecraftVersion: "", lolRoles: [], lolRankMin: "", lolRankMax: "",
     modded: false, modTags: [], modsNote: "", serverInfo: "",
@@ -107,7 +111,7 @@ export function CreatePartyWizard() {
 
   const [category, setCategory] = useState<Category>("");
   const [weekly, setWeekly] = useState(false);
-  const steps = buildSteps(category, data.game);
+  const steps = buildSteps(category, data.game, data.game === "OTHER" && !!data.igdbId);
   const currentStep = steps[step];
   const progress = steps.length > 1 ? (step / (steps.length - 1)) * 100 : 0;
 
@@ -230,35 +234,19 @@ export function CreatePartyWizard() {
           <div className="flex flex-col gap-5">
             <div>
               <h2 className="text-2xl font-bold text-white">¿Para qué juego buscas compañeros?</h2>
-              <p className="text-sm text-[var(--muted-foreground)] mt-1">Elige uno y personalizamos el resto.</p>
+              <p className="text-sm text-[var(--muted-foreground)] mt-1">Búscalo o elige uno de los frecuentes. Personalizamos el resto.</p>
             </div>
-            <div className="flex flex-col gap-3">
-              {GAME_OPTIONS.filter((g) => g.value !== "WATCH").map((g) => (
-                <button
-                  key={g.value}
-                  type="button"
-                  onClick={() => {
-                    set("game", g.value);
-                    set("selectedRules", []);
-                    // LoL: default 5 players (full team)
-                    if (g.value === "LEAGUE_OF_LEGENDS") { set("minPlayers", 2); set("maxPlayers", 5); }
-                    else { set("maxPlayers", 4); }
-                    go("forward");
-                  }}
-                  className={`flex items-center gap-4 p-4 rounded-xl border text-left transition-all ${
-                    data.game === g.value
-                      ? "bg-orange-600/15 border-orange-500 text-white"
-                      : "bg-[var(--card)] border-[var(--card-border)] hover:border-orange-500/40 text-white"
-                  }`}
-                >
-                  <GameIcon game={g.value} size="lg" />
-                  <div>
-                    <p className="font-semibold">{g.label}</p>
-                    <p className="text-xs text-[var(--muted-foreground)]">{g.desc}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
+            <GamePicker
+              onPick={(g) => {
+                setData((d) => ({ ...d, game: g.game, gameLabel: g.gameLabel, igdbId: g.igdbId, coverImageId: g.coverImageId, pokemonGame: g.pokemonGame ?? d.pokemonGame, selectedRules: [],
+                  ...(g.game === "LEAGUE_OF_LEGENDS" ? { minPlayers: 2, maxPlayers: 5 } : { maxPlayers: 4 }) }));
+                go("forward");
+              }}
+              onManual={() => {
+                setData((d) => ({ ...d, game: "OTHER", gameLabel: "", igdbId: null, coverImageId: null, selectedRules: [], maxPlayers: 4 }));
+                go("forward");
+              }}
+            />
           </div>
         )}
 
@@ -901,6 +889,7 @@ export function CreatePartyWizard() {
       <form ref={formRef} action={createPartyWizardAction} className="hidden">
         <input name="name" value={data.name} readOnly />
         <input name="gameLabel" value={data.gameLabel} readOnly />
+        <input name="igdbId" value={data.igdbId ?? ""} readOnly />
         <input name="pokemonGame" value={data.pokemonGame} readOnly />
         <input name="pokemonMode" value={data.pokemonMode} readOnly />
         <input name="mediaSource" value={data.media?.source ?? ""} readOnly />

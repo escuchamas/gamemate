@@ -13,7 +13,7 @@ import {
 import { formatRelativeTime } from "@/lib/utils";
 import type { Game, SkillLevel, PartyStatus } from "@/generated/prisma/client";
 import { GameIcon } from "@/components/game-icon";
-import { officialCover } from "@/lib/catalog";
+import { officialCover, igdbCover } from "@/lib/catalog";
 import { CalendarClock, BadgeCheck } from "lucide-react";
 import { isValidSchedule, relativeSession, WEEKDAYS } from "@/lib/schedule";
 
@@ -48,6 +48,7 @@ interface PartyCardProps {
   official?: boolean;
   creatorImage?: string | null;
   createdAt: Date;
+  coverImageId?: string | null;
 }
 
 const statusVariant: Record<PartyStatus, "success" | "warning" | "danger" | "default"> = {
@@ -82,10 +83,20 @@ export function PartyCard({
   official,
   creatorImage,
   createdAt,
+  coverImageId,
 }: PartyCardProps) {
   // En «ver juntos» la portada es la del título (CDN de AniList / TVmaze, sin optimizar)
   // Juegos con portada oficial (IGDB): fondo difuminado + la portada a la izquierda, como una estantería
-  const official3x4 = !media ? officialCover(game) : null;
+  const official3x4 = !media ? (coverImageId ? igdbCover(coverImageId) : officialCover(game)) : null;
+  const gameName = game === "OTHER" && gameLabel ? gameLabel : GAME_LABELS[game];
+  // Lo más útil de un vistazo, junto a la portada
+  const bannerChips = [
+    // (la quedada semanal ya tiene su franja propia debajo)
+    minecraftVersion ? MINECRAFT_VERSION_LABELS[minecraftVersion] ?? minecraftVersion : null,
+    lolRankMin ? `${lolRankMin}${lolRankMax && lolRankMax !== lolRankMin ? `–${lolRankMax}` : ""}` : null,
+    pokemonGame || null,
+    modded ? "Con mods" : null,
+  ].filter(Boolean) as string[];
   const cover = media?.posterUrl ?? GAME_COVERS[game];
 
   return (
@@ -94,18 +105,34 @@ export function PartyCard({
 
         {/* Cover image / header */}
         {official3x4 ? (
-          <div className="relative h-28 w-full overflow-hidden">
-            <img src={official3x4} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-60" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/30" />
-            {official && <span className="party-official-tag"><BadgeCheck className="w-3.5 h-3.5" aria-hidden /> Evento oficial</span>}
-            <div className="relative h-full flex items-end gap-3 px-3 py-2.5">
-              <img src={official3x4} alt={`Portada oficial de ${GAME_LABELS[game]}`} loading="lazy"
-                className="h-[92px] aspect-[3/4] rounded-md object-cover shadow-lg shadow-black/50 ring-1 ring-white/10 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:rotate-[-1deg]" />
-              <div className="min-w-0 flex-1 flex flex-col gap-1 pb-0.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-white/70 truncate">{GAME_LABELS[game]}</span>
-                <div className="flex items-end justify-between gap-2">
-                  <h3 className="font-semibold text-sm text-white truncate group-hover:text-orange-300 transition-colors leading-tight">{name}</h3>
+          <div className="relative h-32 w-full overflow-hidden">
+            <img src={official3x4} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-70 saturate-150" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/35" />
+            <div className="relative h-full flex gap-3 p-3">
+              <img src={official3x4} alt={`Portada oficial de ${gameName}`} loading="lazy"
+                className="h-full aspect-[3/4] rounded-md object-cover shadow-lg shadow-black/50 ring-1 ring-white/10 flex-shrink-0 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:rotate-[-1deg]" />
+              <div className="min-w-0 flex-1 flex flex-col">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-white/70 truncate">
+                    {official && <BadgeCheck className="inline w-3.5 h-3.5 mr-1 -mt-0.5 text-amber-300" aria-label="Evento oficial" />}{gameName}
+                  </span>
                   <Badge variant={statusVariant[status]} className="flex-shrink-0">{PARTY_STATUS_LABELS[status]}</Badge>
+                </div>
+                <h3 className="mt-1 font-bold text-base text-white leading-snug line-clamp-2 group-hover:text-orange-300 transition-colors">{name}</h3>
+                <div className="mt-auto flex items-end justify-between gap-2">
+                  <div className="flex flex-wrap gap-1 min-w-0">
+                    {bannerChips.slice(0, 2).map((c) => <span key={c} className="px-1.5 py-0.5 rounded bg-white/10 text-[10.5px] font-medium text-white/85 truncate max-w-[9rem]">{c}</span>)}
+                  </div>
+                  <span className="flex items-center gap-1.5 flex-shrink-0" aria-label={`${memberCount} de ${maxPlayers} jugadores`}>
+                    {maxPlayers <= 10 && (
+                      <span className="flex gap-0.5" aria-hidden>
+                        {Array.from({ length: maxPlayers }, (_, i) => (
+                          <span key={i} className={`w-1.5 h-3 rounded-full ${i < memberCount ? "bg-[var(--accent)]" : "bg-white/20"}`} />
+                        ))}
+                      </span>
+                    )}
+                    <span className="text-xs font-bold text-white tabular-nums">{memberCount}/{maxPlayers}</span>
+                  </span>
                 </div>
               </div>
             </div>
@@ -158,10 +185,10 @@ export function PartyCard({
           {/* Tags */}
           <div className="flex flex-wrap gap-1.5">
             <Badge variant="primary">{SKILL_LABELS[skillLevel]}</Badge>
-            <Badge variant="default">{game === "OTHER" && gameLabel ? gameLabel : game === "POKEMON" && pokemonGame ? `Pokémon ${pokemonGame}` : media ? `📺 ${media.title}` : GAME_LABELS[game]}</Badge>
+            {!official3x4 && <Badge variant="default">{game === "OTHER" && gameLabel ? gameLabel : game === "POKEMON" && pokemonGame ? `Pokémon ${pokemonGame}` : media ? `📺 ${media.title}` : GAME_LABELS[game]}</Badge>}
             {pokemonMode && <Badge variant="default">{POKEMON_MODE_LABELS[pokemonMode]?.split(" (")[0]}</Badge>}
             <Badge variant="default">{LANGUAGE_FLAG[language] ?? language.toUpperCase()}</Badge>
-            {minecraftVersion && <Badge variant="default">{MINECRAFT_VERSION_LABELS[minecraftVersion]}</Badge>}
+            {minecraftVersion && !official3x4 && <Badge variant="default">{MINECRAFT_VERSION_LABELS[minecraftVersion]}</Badge>}
             {lolRoles && lolRoles.length > 0 && lolRoles.map((r) => (
               <Badge key={r} variant="default">{LOL_ROLE_LABELS[r]}</Badge>
             ))}
@@ -193,6 +220,7 @@ export function PartyCard({
               )}
               <span className="whitespace-nowrap">{formatRelativeTime(createdAt)}</span>
             </span>
+            {!official3x4 && (
             <span className="flex items-center gap-1.5 flex-shrink-0" aria-label={`${memberCount} de ${maxPlayers} jugadores`}>
               {maxPlayers <= 10 && (
                 <span className="flex gap-0.5" aria-hidden>
@@ -203,6 +231,7 @@ export function PartyCard({
               )}
               <span className="font-semibold text-[var(--foreground)] tabular-nums">{memberCount}/{maxPlayers}</span>
             </span>
+            )}
           </div>
         </div>
       </div>

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 const PARTY_SELECT = {
-  id: true, name: true, description: true, game: true, gameLabel: true, pokemonGame: true, pokemonMode: true,
+  id: true, name: true, description: true, game: true, gameLabel: true, coverImageId: true, pokemonGame: true, pokemonMode: true,
   media: { select: { title: true, posterUrl: true } },
   skillLevel: true, status: true, maxPlayers: true, language: true,
   minecraftVersion: true, lolRoles: true, lolRankMin: true, lolRankMax: true,
@@ -188,6 +188,7 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
               lolRankMax={party.lolRankMax}
               modded={party.modded}
               gameLabel={party.gameLabel}
+              coverImageId={party.coverImageId}
               pokemonGame={party.pokemonGame}
               pokemonMode={party.pokemonMode}
               media={party.media}
