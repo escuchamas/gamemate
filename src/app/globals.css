@@ -632,3 +632,37 @@ a.side-row:hover, .side-row--friend:hover { background: var(--muted); }
 .ini-game img { width: 100%; height: 100%; object-fit: cover; }
 .ini-game-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 8px 8px; font-size: .75rem; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.85)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: reduce) { .hero-bg, .hero-body, .hero-card, .hero-kicker--live::before { animation: none; } }
+
+/* Franja «Descubre parties deslizando» bajo el destacado */
+.disc-strip { position: relative; isolation: isolate; overflow: hidden; margin-top: -16px; display: flex; align-items: center; gap: 16px; padding: 14px 18px 14px 14px; border-radius: 18px;
+  background: linear-gradient(110deg, #f97316, #ec4899 40%, #8b5cf6 75%, #f97316) 0 0 / 250% 100%; animation: disc-grad 8s linear infinite;
+  box-shadow: 0 12px 30px -14px rgba(236,72,153,.7); transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.disc-strip::before { content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: 16px; background: linear-gradient(110deg, rgba(20,12,34,.78), rgba(20,12,34,.55)); }
+.disc-strip::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.18) 50%, transparent 65%) -150% 0 / 50% 100% no-repeat; animation: disc-shine 5s ease-in-out infinite; }
+.disc-strip:hover { transform: translateY(-2px); }
+.disc-strip:active { transform: scale(.99); }
+.disc-strip-fan { position: relative; flex: 0 0 64px; height: 52px; }
+.disc-strip-card { position: absolute; top: 2px; left: 14px; width: 36px; height: 48px; border-radius: 8px; overflow: hidden; border: 2px solid #fff; background: linear-gradient(160deg, #8b5cf6, #ec4899); box-shadow: 0 6px 14px -4px rgba(0,0,0,.6); transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.disc-strip-card img { width: 100%; height: 100%; object-fit: cover; }
+.disc-strip-card:nth-child(1) { transform: rotate(-16deg) translateX(-12px); }
+.disc-strip-card:nth-child(2) { transform: rotate(-3deg); }
+.disc-strip-card:nth-child(3) { transform: rotate(12deg) translateX(12px); animation: strip-swipe 3.6s cubic-bezier(.5,0,.3,1) infinite; }
+.disc-strip:hover .disc-strip-card:nth-child(1) { transform: rotate(-24deg) translateX(-18px); }
+.disc-strip:hover .disc-strip-card:nth-child(3) { animation-duration: 1.4s; }
+@keyframes strip-swipe {
+  0%, 50% { transform: rotate(12deg) translateX(12px); opacity: 1; }
+  68% { transform: rotate(34deg) translateX(44px); opacity: 0; }
+  69% { transform: rotate(12deg) translateX(12px) scale(.6); opacity: 0; }
+  88%, 100% { transform: rotate(12deg) translateX(12px) scale(1); opacity: 1; }
+}
+.disc-strip-btns { display: none; gap: 8px; }
+@media (min-width: 640px) { .disc-strip-btns { display: flex; } }
+.disc-strip-x, .disc-strip-heart { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; }
+.disc-strip-x { background: rgba(255,255,255,.1); color: #fca5a5; border: 1px solid rgba(255,255,255,.18); }
+.disc-strip-heart { background: #fff; color: #ec4899; box-shadow: 0 4px 14px -4px rgba(236,72,153,.9); }
+.disc-strip-heart svg { fill: #ec4899; }
+.disc-strip-arrow { width: 20px; height: 20px; color: #fff; flex-shrink: 0; transition: transform .2s; }
+.disc-strip:hover .disc-strip-arrow { transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) { .disc-strip, .disc-strip::after, .disc-strip-card { animation: none !important; } }
+.disc-strip-text { position: relative; z-index: 2; text-shadow: 0 1px 8px rgba(20,12,34,.8); }
+.disc-strip-fan { z-index: 1; }

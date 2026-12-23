@@ -9,7 +9,7 @@ import { GAME_LABELS } from "@/lib/constants";
 import { igdbCover } from "@/lib/catalog";
 import { isOfficialHost } from "@/lib/admin";
 import { isValidSchedule, nextSession, relativeSession, scheduleLabel } from "@/lib/schedule";
-import { ChevronRight, Plus, Users } from "lucide-react";
+import { ChevronRight, Plus, Users, Heart, X, ArrowRight } from "lucide-react";
 import { HeroCarousel, type HeroSlide } from "./hero-carousel";
 
 export const metadata: Metadata = { title: "Inicio", robots: NOINDEX };
@@ -95,6 +95,9 @@ export async function InicioView({ me }: { me: string }) {
   const profileGames = myGames.map((g) => ({ key: g.game.id, name: g.game.name, img: igdbCover(g.game.coverImageId), href: "/profile#mis-juegos", wide: false }));
   const games = [...partyGames, ...profileGames].slice(0, 12);
   const nowMs = now.getTime();
+  // Para la franja de Descubrir: parties abiertas en las que aún no estás, con sus portadas
+  const forYou = candidates.filter((p) => !p.members.some((m) => m.userId === me));
+  const deckArt = [...new Set(forYou.map((p) => p.media?.posterUrl ?? ART[p.game]).filter(Boolean))].slice(0, 3) as string[];
 
   return (
     <div className="flex flex-col gap-8">
@@ -108,6 +111,26 @@ export async function InicioView({ me }: { me: string }) {
           </div>
         </section>
       )}
+
+      {/* Franja para abrir Descubrir */}
+      <Link href="/descubrir" className="disc-strip" aria-label="Descubrir parties deslizando">
+        <span className="disc-strip-fan" aria-hidden>
+          {[0, 1, 2].map((n) => (
+            <span key={n} className="disc-strip-card">{deckArt[n] ? <img src={deckArt[n]} alt="" /> : null}</span>
+          ))}
+        </span>
+        <span className="disc-strip-text min-w-0 flex-1">
+          <span className="block text-base sm:text-lg font-extrabold text-white leading-tight">Descubre parties<span className="hidden sm:inline"> deslizando</span></span>
+          <span className="block text-xs sm:text-sm text-white/75 truncate">
+            {forYou.length > 0 ? `${forYou.length} ${forYou.length === 1 ? "party te espera" : "parties te esperan"} · derecha para apuntarte` : "Derecha para apuntarte, izquierda para pasar"}
+          </span>
+        </span>
+        <span className="disc-strip-btns" aria-hidden>
+          <span className="disc-strip-x"><X className="w-4 h-4" /></span>
+          <span className="disc-strip-heart"><Heart className="w-4 h-4" /></span>
+        </span>
+        <ArrowRight className="disc-strip-arrow" aria-hidden />
+      </Link>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section aria-labelledby="ini-played">
