@@ -27,6 +27,7 @@ export async function Footer() {
             <Link href="/project-zomboid" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Project Zomboid</Link>
             <Link href="/pokemon" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Pokémon Dualocke</Link>
             <Link href="/ver-series-y-anime" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Ver series y anime</Link>
+            <Link href="/juegos-fanmade" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">Juegos fanmade</Link>
             <Link href="/guias" className="text-sm text-[var(--muted-foreground)] hover:text-white transition-colors">{t("guides")}</Link>
           </div>
 

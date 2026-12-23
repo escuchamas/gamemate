@@ -22,6 +22,7 @@ const spanishRoutes: { path: string; priority: number; freq: Freq }[] = [
   { path: "/league-of-legends/buscar-duo", priority: 0.9, freq: "daily" },
   { path: "/pokemon", priority: 0.9, freq: "daily" },
   { path: "/ver-series-y-anime", priority: 0.9, freq: "daily" },
+  { path: "/juegos-fanmade", priority: 0.9, freq: "daily" },
   { path: "/guias", priority: 0.7, freq: "weekly" },
   { path: "/servers", priority: 0.8, freq: "daily" },
   { path: "/publicar-servidor", priority: 0.8, freq: "monthly" },
@@ -69,6 +70,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     for (const s of servers) {
       entries.push({ url: `${BASE}/es/servers/${s.id}`, lastModified: s.createdAt, changeFrequency: "weekly", priority: 0.6 });
+    }
+    // Juegos fanmade: solo los aprobados (los demás son noindex)
+    const fanGames = await prisma.fanGame
+      .findMany({ where: { status: "APPROVED" }, select: { slug: true, updatedAt: true }, orderBy: { totalVotes: "desc" }, take: 1000 })
+      .catch(() => []); // un fallo aquí no debe vaciar servidores y parties
+    for (const g of fanGames) {
+      entries.push({ url: `${BASE}/es/juegos-fanmade/${g.slug}`, lastModified: g.updatedAt, changeFrequency: "weekly", priority: 0.7 });
     }
     for (const p of parties) {
       entries.push({ url: `${BASE}/es/parties/${p.id}`, lastModified: p.createdAt, changeFrequency: "daily", priority: 0.5 });

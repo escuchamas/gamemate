@@ -8,6 +8,7 @@ const TABS = [
   { href: "/admin/users", label: "Usuarios" },
   { href: "/admin/parties", label: "Parties" },
   { href: "/admin/reports", label: "Reportes" },
+  { href: "/admin/juegos", label: "Juegos fanmade" },
 ];
 
 export function AdminNav({ unreadMessages, openReports }: { unreadMessages: number; openReports: number }) {

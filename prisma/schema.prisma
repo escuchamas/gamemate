@@ -69,6 +69,8 @@ model User {
   notifications          Notification[]
   gameServers            GameServer[]
   serverVotes            ServerVote[]
+  fanGames               FanGame[]
+  fanGameVotes           FanGameVote[]
   emailLogs              EmailLog[]
 }
 
@@ -841,4 +843,64 @@ model EmailLog {
 
   @@index([userId, type])
   @@index([sentAt])
+}
+
+// ─── Juegos fanmade e indie ──────────────────────────────────────────────────
+// Fichas que publican los propios creadores. GameMate solo enlaza (itch.io,
+// Game Jolt, Steam, web); no aloja descargas. Cada ficha pasa por moderación
+// antes de ser pública e indexable.
+enum FanGameStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model FanGame {
+  id               String        @id @default(cuid())
+  slug             String        @unique @db.VarChar(90)
+  title            String        @db.VarChar(80)
+  tagline          String        @db.VarChar(140)
+  description      String        @db.VarChar(5000)
+  kind             String        @db.VarChar(20) // FANGAME | INDIE
+  basedOn          String?       @db.VarChar(60) // saga en la que se inspira (fangames)
+  genre            String        @db.VarChar(30)
+  engine           String?       @db.VarChar(40)
+  devStatus        String        @db.VarChar(20) // DEV | DEMO | RELEASED
+  platforms        String[]
+  languages        String[]
+  multiplayer      Boolean       @default(false)
+  lookingFor       String[] // TESTERS | PLAYERS | ARTISTS | MUSIC | CODE | TRANSLATION
+  coverUrl         String        @db.VarChar(400)
+  screenshots      String[]
+  trailerYoutubeId String?       @db.VarChar(20)
+  itchUrl          String?       @db.VarChar(300)
+  gamejoltUrl      String?       @db.VarChar(300)
+  steamUrl         String?       @db.VarChar(300)
+  websiteUrl       String?       @db.VarChar(300)
+  discordUrl       String?       @db.VarChar(300)
+  status           FanGameStatus @default(PENDING)
+  reviewNote       String?       @db.VarChar(500)
+  approvedAt       DateTime?
+  totalVotes       Int           @default(0)
+  creatorId        String
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  creator User          @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  votes   FanGameVote[]
+
+  @@index([status, totalVotes])
+}
+
+model FanGameVote {
+  id        String   @id @default(cuid())
+  gameId    String
+  userId    String
+  date      String // "YYYY-MM-DD" hora de España: un voto por persona y día
+  createdAt DateTime @default(now())
+
+  game FanGame @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, userId, date])
 }
