@@ -11,7 +11,9 @@ import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
 import { GameIcon } from "@/components/game-icon";
 import { RatePlayerButton } from "../parties/[id]/rate-player-button";
-import { completedFor, XP_RULES } from "@/lib/xp";
+import { completedFor, oneXpPerDay, verificationOf, XP_RULES } from "@/lib/xp";
+import { VerifyButton } from "@/components/party/verify-button";
+import { VERIFY_DAYS } from "@/lib/xp";
 
 // Página privada o de acceso: fuera de Google
 export const metadata: Metadata = { title: "Historial", robots: NOINDEX };
@@ -35,6 +37,10 @@ export default async function HistoryPage() {
       },
     },
   });
+
+  // Experiencia: completadas (confirmadas por ≥50 % y por mí) y, de ellas, una al día como mucho
+  const completedIds = new Set(memberships.filter((m) => completedFor(m.party, m)).map((m) => m.party.id));
+  const countedIds = oneXpPerDay(memberships.filter((m) => completedIds.has(m.party.id)).map((m) => m.party));
 
   // Get existing friendships to know who's already a friend
   const friendships = await prisma.friendship.findMany({
@@ -83,11 +89,16 @@ export default async function HistoryPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {memberships.map(({ party, joinedAt }) => {
+          {memberships.map(({ party, joinedAt, verifiedAt }) => {
             const otherMembers = party.members.filter((m) => m.userId !== session.user.id);
             const closed = party.status === "CLOSED";
-            const earned = completedFor({ ...party, _count: { members: party.members.length } }, joinedAt);
-            const canRate = closed && !party.closedByStaff;
+            const earned = countedIds.has(party.id);
+            const sameDay = completedIds.has(party.id) && !earned;
+            const v = verificationOf(party);
+            const canVerify = closed && !party.closedByStaff && !!party.closedAt && !verifiedAt && Date.now() - party.closedAt.getTime() < VERIFY_DAYS * 86_400_000;
+            const waiting = closed && !party.closedByStaff && !!verifiedAt && !v.reached;
+            // Solo valora quien confirmó que jugó
+            const canRate = closed && !party.closedByStaff && (!!verifiedAt || !party.closedAt);
             return (
               <div key={party.id} className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">
                 <div className="flex items-center justify-between mb-3">
@@ -106,8 +117,14 @@ export default async function HistoryPage() {
                     <span className="text-xs text-[var(--muted-foreground)]">{formatDate(joinedAt)}</span>
                     {earned ? (
                       <span className="text-[11px] px-2 py-0.5 rounded-full bg-green-500/15 text-green-300 border border-green-500/30">Completada · +{XP_RULES.played} XP</span>
+                    ) : sameDay ? (
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--muted)] text-[var(--muted-foreground)] border border-[var(--card-border)]" title="Para evitar el farmeo, solo una party al día da experiencia">Completada · ya sumaste XP ese día</span>
+                    ) : canVerify ? (
+                      <VerifyButton partyId={party.id} />
+                    ) : waiting ? (
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-300 border border-orange-500/30">Confirmada · {v.verified}/{v.needed} para la XP</span>
                     ) : closed ? (
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--muted)] text-[var(--muted-foreground)] border border-[var(--card-border)]" title="Para dar experiencia, una party necesita al menos 2 personas, durar 15 minutos y cerrarla el líder">Cerrada · sin XP</span>
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--muted)] text-[var(--muted-foreground)] border border-[var(--card-border)]" title="Para dar experiencia: el líder la cierra, confirma al menos la mitad del grupo (y tú), al menos 15 minutos dentro y una al día como mucho">Cerrada · sin XP</span>
                     ) : (
                       <span className="text-[11px] px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-300 border border-orange-500/30">En curso</span>
                     )}

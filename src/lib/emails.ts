@@ -18,7 +18,7 @@ export const DEMO_EMAIL_DOMAIN = "@gamemate-demo.fake";
 const FROM = process.env.EMAIL_FROM ?? "GameMate <noreply@gamemate.es>";
 
 export type EmailType = "flow1" | "flow2" | "flow3" | "monthly" | "reactivation" | "admin_report" | "party_request" | "moderation";
-export type EmailTemplate = "welcome" | "comeback" | "nudge" | "highlights" | "admin_report" | "join_request" | "ban" | "appeal_result" | "notice";
+export type EmailTemplate = "welcome" | "comeback" | "nudge" | "highlights" | "admin_report" | "join_request" | "ban" | "appeal_result" | "notice" | "dm";
 
 // ─── Baja ─────────────────────────────────────────────────────────────────────
 
@@ -34,8 +34,10 @@ export function verifyUnsubscribeToken(userId: string, token: string): boolean {
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
-export function unsubscribeUrl(userId: string): string {
-  return `${SITE_URL}/api/email/unsubscribe?u=${encodeURIComponent(userId)}&t=${sign(userId)}`;
+/** Tipo de correo del que se da de baja el enlace: novedades (por defecto), mensajes o parties */
+export type MailCategory = "news" | "dm" | "parties";
+export function unsubscribeUrl(userId: string, c: MailCategory = "news"): string {
+  return `${SITE_URL}/api/email/unsubscribe?u=${encodeURIComponent(userId)}&t=${sign(userId)}${c === "news" ? "" : `&c=${c}`}`;
 }
 
 // ─── Plantilla ────────────────────────────────────────────────────────────────
@@ -48,9 +50,11 @@ function button(href: string, label: string): string {
   return `<a href="${href}" style="display:inline-block;background:#ea580c;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">${label}</a>`;
 }
 
-function layout(body: string, userId?: string): string {
+function layout(body: string, userId?: string, _c: MailCategory = "news"): string {
+  // El pie lleva a la configuración de correos del perfil (no a una baja directa).
+  // La baja en un clic de Gmail/Outlook sigue en la cabecera List-Unsubscribe (ver send()).
   const footer = userId
-    ? `<p style="margin:24px 0 0;color:#6b7280;font-size:12px;line-height:1.5">Recibes este email porque tienes cuenta en GameMate. ¿Demasiado spam de habilidades?<br><a href="${unsubscribeUrl(userId)}" style="color:#9ca3af">Darme de baja (ff, sin rencores)</a></p>`
+    ? `<p style="margin:24px 0 0;color:#6b7280;font-size:12px;line-height:1.5">Recibes este email porque tienes cuenta en GameMate. ¿Demasiado spam de habilidades?<br><a href="${SITE_URL}/es/profile?tab=correos" style="color:#9ca3af">Elegir qué correos recibo</a></p>`
     : "";
   return `<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#0b0b0f">
 <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;padding:28px;background:#0f0f13;color:#e8e8f0;border-radius:12px;border:1px solid #1f1f2a">
@@ -81,11 +85,12 @@ async function send(opts: {
   userId?: string;
   type: EmailType;
   template: EmailTemplate;
+  category?: MailCategory;
 }) {
   const headers: Record<string, string> = {};
   if (opts.userId) {
-    // Baja en un clic desde Gmail/Outlook (RFC 8058)
-    headers["List-Unsubscribe"] = `<${unsubscribeUrl(opts.userId)}>`;
+    // Baja en un clic desde Gmail/Outlook (RFC 8058): solo de este tipo de correo
+    headers["List-Unsubscribe"] = `<${unsubscribeUrl(opts.userId, opts.category)}>`;
     headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
   }
   // Modo prueba (scripts locales): asunto marcado y sin registrar el envío
@@ -164,15 +169,15 @@ export async function sendAppealResultEmail(to: { email: string; name: string | 
 
 /**
  * Aviso por correo a los interesados (moderación de una party, mensaje del equipo, party completada…).
- * kind "transactional": siempre (afecta a algo suyo). kind "social": respeta la baja de automáticos.
+ * kind "transactional": siempre (cuenta y moderación). kind "parties": solo si el usuario tiene activados los correos de parties.
  * Nunca a cuentas demo. Busca el correo en la base de datos: quien llama solo pasa ids.
  */
 export async function sendNoticeEmails(
   userIds: string[],
-  opts: { kind: "transactional" | "social"; subject: string; title: string; paragraphs: string[]; cta?: { href: string; label: string } }
+  opts: { kind: "transactional" | "parties"; subject: string; title: string; paragraphs: string[]; cta?: { href: string; label: string } }
 ) {
   const users = await prisma.user.findMany({
-    where: { id: { in: [...new Set(userIds)] }, banned: false, email: { not: { endsWith: DEMO_EMAIL_DOMAIN } }, ...(opts.kind === "social" ? { emailOptOut: false } : {}) },
+    where: { id: { in: [...new Set(userIds)] }, banned: false, email: { not: { endsWith: DEMO_EMAIL_DOMAIN } }, ...(opts.kind === "parties" ? { emailParties: true } : {}) },
     select: { id: true, email: true, name: true },
   });
   await Promise.all(users.map((u) => {
@@ -181,10 +186,34 @@ export async function sendNoticeEmails(
       ${p(`Hola, ${firstName(u.name)}.`)}
       ${opts.paragraphs.map((t) => p(escapeHtml(t))).join("")}
       ${opts.cta ? cta(`${SITE_URL}/es${opts.cta.href}`, opts.cta.label) : ""}`,
-      opts.kind === "social" ? u.id : undefined
+      opts.kind === "parties" ? u.id : undefined,
+      "parties"
     );
-    return send({ to: u.email, subject: opts.subject, html, userId: opts.kind === "social" ? u.id : undefined, type: "moderation", template: "notice" }).catch(() => {});
+    return send({ to: u.email, subject: opts.subject, html, userId: opts.kind === "parties" ? u.id : undefined, type: "moderation", template: "notice", category: "parties" }).catch(() => {});
   }));
+}
+
+/**
+ * Aviso de mensaje privado: como mucho UN correo cada 24 h por persona, escriba quien escriba
+ * (se mira el registro de envíos). Respeta la baja de automáticos y no copia el texto del mensaje.
+ */
+export async function sendDmEmail(receiverId: string, senderName: string, senderId: string) {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const [user, recent] = await Promise.all([
+    prisma.user.findUnique({ where: { id: receiverId }, select: { id: true, email: true, name: true, banned: true, emailDm: true } }),
+    prisma.emailLog.count({ where: { userId: receiverId, template: "dm", sentAt: { gte: since } } }),
+  ]);
+  if (!user || user.banned || !user.emailDm || recent > 0 || user.email.endsWith(DEMO_EMAIL_DOMAIN)) return;
+  const who = escapeHtml(senderName);
+  const html = layout(
+    `${h1(`Tienes un mensaje de ${who}`)}
+    ${p(`Hola, ${firstName(user.name)}. <strong>${who}</strong> te ha escrito en GameMate. Entra para leerlo y contestar.`)}
+    ${cta(`${SITE_URL}/es/friends/${senderId}`, "Leer y contestar")}
+    ${p('<span style="color:#9ca3af;font-size:13px">Te avisamos como mucho una vez al día, aunque te escriban más.</span>')}`,
+    user.id,
+    "dm"
+  );
+  await send({ to: user.email, subject: `${senderName} te ha escrito en GameMate`, html, userId: user.id, type: "moderation", template: "dm", category: "dm" });
 }
 
 type Recipient = { id: string; email: string; name: string | null };

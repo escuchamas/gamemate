@@ -21,25 +21,34 @@ function page(title: string, body: string, status = 200) {
 function params(req: NextRequest) {
   const u = req.nextUrl.searchParams.get("u") ?? "";
   const t = req.nextUrl.searchParams.get("t") ?? "";
-  return { u, t, valid: !!u && !!t && verifyUnsubscribeToken(u, t) };
+  const raw = req.nextUrl.searchParams.get("c");
+  const c: "news" | "dm" | "parties" = raw === "dm" || raw === "parties" ? raw : "news";
+  return { u, t, c, valid: !!u && !!t && verifyUnsubscribeToken(u, t) };
 }
 
+// Cada enlace da de baja solo de su tipo de correo; el resto se elige en Perfil → Correos
+const CAT = {
+  news: { field: "emailOptOut", value: true, what: "los emails de bienvenida, recordatorios y novedades" },
+  dm: { field: "emailDm", value: false, what: "los avisos por correo de mensajes privados" },
+  parties: { field: "emailParties", value: false, what: "los correos de parties (solicitudes, confirmaciones y asistencia)" },
+} as const;
+
 export async function GET(req: NextRequest) {
-  const { u, t, valid } = params(req);
+  const { u, t, c, valid } = params(req);
   if (!valid) return page("Enlace no válido", `<p style="color:#9ca3af">Este enlace de baja no es válido o está incompleto.</p>`, 400);
   return page(
-    "¿Dejar de recibir emails?",
-    `<p style="color:#9ca3af;line-height:1.6;margin:0 0 20px">Dejarás de recibir los emails de bienvenida, recordatorios y novedades. Los emails necesarios para tu cuenta (verificación, contraseña) seguirán llegando.</p>
-<form method="post" action="/api/email/unsubscribe?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}">
+    "¿Dejar de recibir estos emails?",
+    `<p style="color:#9ca3af;line-height:1.6;margin:0 0 20px">Dejarás de recibir ${CAT[c].what}. Los emails necesarios para tu cuenta (verificación, contraseña, moderación) seguirán llegando. Puedes cambiarlo cuando quieras en Perfil → Correos.</p>
+<form method="post" action="/api/email/unsubscribe?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}${c === "news" ? "" : `&c=${c}`}">
 <button type="submit" style="background:#ea580c;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer">Darme de baja</button>
 </form>`
   );
 }
 
 export async function POST(req: NextRequest) {
-  const { u, valid } = params(req);
+  const { u, c, valid } = params(req);
   if (!valid) return page("Enlace no válido", `<p style="color:#9ca3af">Este enlace de baja no es válido o está incompleto.</p>`, 400);
-  const res = await prisma.user.updateMany({ where: { id: u }, data: { emailOptOut: true } });
+  const res = await prisma.user.updateMany({ where: { id: u }, data: { [CAT[c].field]: CAT[c].value } });
   if (!res.count) return page("Cuenta no encontrada", `<p style="color:#9ca3af">No hemos encontrado esta cuenta.</p>`, 404);
-  return page("Listo, te has dado de baja", `<p style="color:#9ca3af;line-height:1.6">No te enviaremos más emails automáticos. ¡Nos vemos en la partida!</p>`);
+  return page("Listo, te has dado de baja", `<p style="color:#9ca3af;line-height:1.6">Ya no te enviaremos ${CAT[c].what}. ¡Nos vemos en la partida!</p>`);
 }

@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { GameProfileAccordion } from "./game-profile-accordion";
 import { ProfileImageUpload } from "./profile-image-upload";
 import { ProfileTabs } from "./profile-tabs";
+import { EmailPrefs } from "./email-prefs";
 import { NameEditor } from "./name-editor";
 import { AgeEditor } from "./age-editor";
 import { Link } from "@/i18n/navigation";
@@ -30,9 +31,9 @@ export const metadata: Metadata = { title: "Mi perfil", robots: NOINDEX };
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ game?: string }>;
+  searchParams: Promise<{ game?: string; tab?: string }>;
 }) {
-  const { game: gameParam } = await searchParams;
+  const { game: gameParam, tab: tabParam } = await searchParams;
   const session = await auth();
   if (!session) redirect("/login");
 
@@ -78,7 +79,7 @@ export default async function ProfilePage({
         }, {})
       : null;
 
-  const defaultTab = gameParam ? "games" : "profile";
+  const defaultTab = gameParam ? "games" : tabParam === "correos" ? "correos" : "profile";
   const gp = u.gamerProfile;
   const myGames = u.userGames.map((ug) => ug.game);
   const steps = await getCompletionSteps(u.id);
@@ -130,9 +131,11 @@ export default async function ProfilePage({
         tabs={[
           { id: "profile", label: "Mi perfil" },
           { id: "games", label: `Perfiles de juego${u.gameProfiles.length > 0 ? ` (${u.gameProfiles.length})` : ""}` },
+          { id: "correos", label: "Correos" },
         ]}
         defaultTab={defaultTab}
         slots={{
+          correos: <EmailPrefs initial={{ dm: u.emailDm, parties: u.emailParties, news: !u.emailOptOut }} />,
           profile: (
             <div className="flex flex-col gap-4">
               <div id="mis-juegos" className="scroll-mt-24"><MyGames initial={myGames} /></div>

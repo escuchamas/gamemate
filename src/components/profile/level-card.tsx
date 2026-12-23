@@ -45,7 +45,7 @@ export function LevelCard({ info, own = true }: { info: XpInfo; own?: boolean })
               <span className="text-white tabular-nums">+{info.achievements.length * XP_RULES.achievement}</span>
             </li>
           </ul>
-          <p className="mt-2 text-[11px] text-[var(--muted-foreground)]">Cuenta cuando el líder da la party por completada (+{XP_RULES.played}). Cada estrella de las valoraciones de 3★ o más suma +{XP_RULES.perStar}; las malas no restan. <a href="/es/guias/niveles-experiencia-y-reputacion" className="underline hover:text-white">Cómo funciona</a></p>
+          <p className="mt-2 text-[11px] text-[var(--muted-foreground)]">Cuenta cuando el líder la cierra y confirma al menos la mitad del grupo, tú incluido (+{XP_RULES.played}, una al día como mucho). Cada estrella de las valoraciones de 3★ o más suma +{XP_RULES.perStar}; las malas no restan. <a href="/es/guias/niveles-experiencia-y-reputacion" className="underline hover:text-white">Cómo funciona</a></p>
         </details>
       )}
 

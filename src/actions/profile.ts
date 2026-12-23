@@ -155,7 +155,8 @@ export async function ratePlayerAction(
   const shared = await prisma.party.findFirst({
     where: {
       id: parsed.data.partyId, status: "CLOSED", closedByStaff: false,
-      AND: [{ members: { some: { userId: session.user.id } } }, { members: { some: { userId: parsed.data.ratedId } } }],
+      // Quien valora tiene que haber confirmado que jugó (o ser una party antigua, sin confirmaciones)
+      AND: [{ members: { some: { userId: session.user.id, OR: [{ verifiedAt: { not: null } }, { party: { closedAt: null } }] } } }, { members: { some: { userId: parsed.data.ratedId } } }],
     },
     select: { id: true },
   });

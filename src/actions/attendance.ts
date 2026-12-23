@@ -38,7 +38,7 @@ export async function saveAttendanceAction(partyId: string, _: AttendanceResult,
   const xp = XP_RULES.played + XP_RULES.official;
   await Promise.all(added.map((userId) => createNotification({ userId, type: "XP_GRANTED", title: `+${xp} XP por la sesión de «${party.name}»`,
     body: "Gracias por venir. Si te apetece, valora a tus compañeros o agrégalos para la próxima.", link: `/parties/${partyId}` }).catch(() => {})));
-  if (added.length) await sendNoticeEmails(added, { kind: "social", subject: `+${xp} XP por venir a «${party.name}»`, title: "¡Gracias por venir!",
+  if (added.length) await sendNoticeEmails(added, { kind: "parties", subject: `+${xp} XP por venir a «${party.name}»`, title: "¡Gracias por venir!",
     paragraphs: [`Has estado en la sesión de «${party.name}» y ya tienes tus +${xp} XP.`, "Nos vemos en la próxima: guarda la fecha y trae a quien quieras."], cta: { href: `/parties/${partyId}`, label: "Ver la party" } }).catch(() => {});
 
   revalidatePath(`/parties/${partyId}`);

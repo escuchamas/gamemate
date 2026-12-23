@@ -11,7 +11,7 @@ import { createNotification } from "@/lib/notifications";
 import { Resend } from "resend";
 import { sendJoinRequestEmail, sendNoticeEmails, DEMO_EMAIL_DOMAIN } from "@/lib/emails";
 import { isValidSchedule, WEEKDAYS } from "@/lib/schedule";
-import { XP_RULES } from "@/lib/xp";
+import { XP_RULES, VERIFY_DAYS } from "@/lib/xp";
 
 type ActionResult = { error?: string; success?: string; partyId?: string };
 
@@ -258,7 +258,7 @@ export async function requestJoinPartyAction(
   // Email a los miembros: si no se enteran, la solicitud se queda sin responder
   try {
     const recipients = await prisma.user.findMany({
-      where: { id: { in: party.members.map((m) => m.userId) }, emailVerified: { not: null }, banned: false, NOT: { email: { endsWith: DEMO_EMAIL_DOMAIN } } },
+      where: { id: { in: party.members.map((m) => m.userId) }, emailVerified: { not: null }, banned: false, emailParties: true, NOT: { email: { endsWith: DEMO_EMAIL_DOMAIN } } },
       select: { id: true, email: true, name: true },
     });
     const weekly = isValidSchedule(party.weeklyDay, party.weeklyTime) ? `cada ${WEEKDAYS[party.weeklyDay].toLowerCase()} a las ${party.weeklyTime}` : null;
@@ -668,24 +668,27 @@ export async function closePartyAction(partyId: string): Promise<ActionResult> {
   if (party.creatorId !== session.user.id) return { error: "Solo el líder puede cerrar la party" };
   if (party.status === "CLOSED") return { error: "La party ya está cerrada" };
 
-  await prisma.party.update({
-    where: { id: partyId },
-    data: { status: "CLOSED", closedAt: new Date() },
-  });
+  const now = new Date();
+  await prisma.$transaction([
+    prisma.party.update({ where: { id: partyId }, data: { status: "CLOSED", closedAt: now } }),
+    // Cerrar cuenta como la confirmación del líder
+    prisma.partyMember.updateMany({ where: { partyId, userId: session.user.id }, data: { verifiedAt: now } }),
+  ]);
 
-  // Cerrar = dar la party por completada: a cada miembro le llega la experiencia y, si le apetece, puede valorar
-  if (party.members.length >= 2) {
-    await Promise.all(party.members.map((m) => createNotification({
-      userId: m.userId,
-      type: "PARTY_COMPLETED",
-      title: `«${party.name}» completada: +${XP_RULES.played} XP`,
-      body: "Gracias por jugar. Si te apetece, valora a tus compañeros desde tu historial (es opcional).",
-      link: "/history",
+  // La experiencia llega cuando confirma al menos la mitad del grupo, y solo a quien confirma
+  const others = party.members.map((m) => m.userId).filter((u) => u !== session.user.id);
+  if (others.length) {
+    const needed = Math.ceil(party.members.length / 2);
+    await Promise.all(others.map((userId) => createNotification({
+      userId,
+      type: "PARTY_VERIFY",
+      title: `¿Jugasteis «${party.name}»? Confírmalo`,
+      body: `Confirma que la party se jugó para llevarte +${XP_RULES.played} XP. Hace falta que confirmen ${needed} de ${party.members.length}.`,
+      link: `/parties/${partyId}`,
     }).catch(() => {})));
-    // Correo «social» (respeta la baja de automáticos): enhorabuena + valorar opcional
-    await sendNoticeEmails(party.members.map((m) => m.userId), { kind: "social", subject: `«${party.name}» completada: +${XP_RULES.played} XP`,
-      title: "¡Party completada!", paragraphs: [`«${party.name}» se ha dado por completada y ya tienes tus +${XP_RULES.played} XP.`, "Si te apetece, valora a tus compañeros o agrégalos como amigos para repetir. Es opcional."],
-      cta: { href: "/history", label: "Ver mi historial" } }).catch(() => {});
+    await sendNoticeEmails(others, { kind: "parties", subject: `¿Jugasteis «${party.name}»? Confírmalo y llévate +${XP_RULES.played} XP`,
+      title: "Confirma la party", paragraphs: [`El líder ha cerrado «${party.name}». Si jugasteis de verdad, confírmalo en un clic: la experiencia llega cuando confirma al menos la mitad del grupo (${needed} de ${party.members.length}) y solo a quien confirma.`, "Tienes 7 días. Después, si te apetece, puedes valorar a tus compañeros."],
+      cta: { href: `/parties/${partyId}`, label: "Confirmar que jugamos" } }).catch(() => {});
   }
 
   updateTag(`party-${partyId}`);
@@ -720,4 +723,34 @@ export async function startPartyAction(partyId: string): Promise<ActionResult> {
 
 export async function createPartyWizardAction(formData: FormData): Promise<void> {
   await createPartyAction({}, formData);
+}
+
+
+
+/** Un miembro confirma que la party cerrada se jugó de verdad (necesario para su experiencia). */
+export async function verifyPartyAction(partyId: string): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Debes iniciar sesión" };
+  const party = await prisma.party.findUnique({
+    where: { id: partyId },
+    select: { name: true, status: true, closedAt: true, closedByStaff: true, members: { select: { userId: true, verifiedAt: true } } },
+  });
+  if (!party) return { error: "La party no existe" };
+  const me = party.members.find((m) => m.userId === session.user.id);
+  if (!me) return { error: "No estabas en esta party" };
+  if (party.status !== "CLOSED" || !party.closedAt || party.closedByStaff) return { error: "Solo se confirman parties que el líder ha cerrado" };
+  if (Date.now() - party.closedAt.getTime() > VERIFY_DAYS * 86_400_000) return { error: `El plazo para confirmar (${VERIFY_DAYS} días) ha terminado` };
+  if (me.verifiedAt) return { success: "Ya lo habías confirmado" };
+
+  await prisma.partyMember.updateMany({ where: { partyId, userId: session.user.id }, data: { verifiedAt: new Date() } });
+  const verified = party.members.filter((m) => m.verifiedAt).length + 1;
+  const needed = Math.ceil(party.members.length / 2);
+  // Justo al llegar a la mitad: avisar a quienes ya confirmaron de que su experiencia ha llegado
+  if (verified === needed) {
+    const ids = [...party.members.filter((m) => m.verifiedAt).map((m) => m.userId), session.user.id];
+    await Promise.all(ids.map((userId) => createNotification({ userId, type: "PARTY_COMPLETED", title: `«${party.name}» confirmada: +${XP_RULES.played} XP`,
+      body: "Ha confirmado al menos la mitad del grupo. Si te apetece, valora a tus compañeros (es opcional).", link: "/history" }).catch(() => {})));
+  }
+  updateTag(`party-${partyId}`);
+  return { success: verified >= needed ? `¡Confirmado! +${XP_RULES.played} XP` : `Confirmado. Faltan ${needed - verified} para que llegue la experiencia` };
 }

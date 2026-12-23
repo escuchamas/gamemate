@@ -30,6 +30,8 @@ model User {
   banReason       String?
   needsOnboarding Boolean   @default(false)
   emailOptOut     Boolean   @default(false) // baja de los emails automáticos (no afecta a los transaccionales)
+  emailDm         Boolean   @default(true) // correo al recibir mensajes privados (máx. 1 cada 24 h)
+  emailParties    Boolean   @default(true) // correos de parties: solicitudes, confirmar, asistencia
   lastSeenAt      DateTime? // última visita con sesión (para emails de reenganche)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -283,6 +285,7 @@ model PartyMember {
   userId   String
   role     MemberRole @default(MEMBER)
   joinedAt DateTime   @default(now())
+  verifiedAt DateTime? // confirmó que la party se jugó de verdad (necesario para su experiencia)
 
   party Party @relation(fields: [partyId], references: [id], onDelete: Cascade)
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
