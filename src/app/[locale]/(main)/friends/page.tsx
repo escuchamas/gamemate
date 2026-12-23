@@ -6,8 +6,8 @@ import { Link } from "@/i18n/navigation";
 import {
   acceptFriendRequestAction,
   rejectFriendRequestAction,
-  removeFriendAction,
 } from "@/actions/friends";
+import { Search } from "lucide-react";
 import { AddFriendForm } from "./add-friend-form";
 import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
@@ -32,8 +32,8 @@ export default async function FriendsPage({ searchParams }: Props) {
         OR: [{ senderId: session.user.id }, { receiverId: session.user.id }],
       },
       include: {
-        sender: { select: { id: true, name: true, username: true, image: true, reputation: true } },
-        receiver: { select: { id: true, name: true, username: true, image: true, reputation: true } },
+        sender: { select: { id: true, name: true, username: true, image: true, reputation: true, lastSeenAt: true } },
+        receiver: { select: { id: true, name: true, username: true, image: true, reputation: true, lastSeenAt: true } },
       },
       orderBy: { updatedAt: "desc" },
     }),
@@ -58,6 +58,22 @@ export default async function FriendsPage({ searchParams }: Props) {
     _count: true,
   });
   const unreadMap = new Map(unreadCounts.map((u) => [u.senderId, u._count]));
+
+  // Último mensaje de cada conversación (como WhatsApp: la lista se ordena por el más reciente)
+  const me = session.user.id;
+  const recent = await prisma.directMessage.findMany({
+    where: { OR: [{ senderId: me }, { receiverId: me }] },
+    orderBy: { createdAt: "desc" },
+    take: 600,
+    select: { senderId: true, receiverId: true, content: true, createdAt: true, fromStaff: true },
+  });
+  const lastBy = new Map<string, (typeof recent)[number]>();
+  for (const m of recent) {
+    const other = m.senderId === me ? m.receiverId : m.senderId;
+    if (!lastBy.has(other)) lastBy.set(other, m);
+  }
+  // Conversaciones abiertas por el equipo de moderación con quien no es tu amigo (para poder contestar)
+  const staffThreadIds = [...new Set(recent.filter((m) => m.fromStaff && m.receiverId === me).map((m) => m.senderId))];
 
   const friendIds = new Set(
     friendships.map((f) => f.senderId === session.user.id ? f.receiverId : f.senderId)
@@ -86,181 +102,108 @@ export default async function FriendsPage({ searchParams }: Props) {
     });
   }
 
+  type Person = { id: string; name: string | null; username: string | null; image: string | null; lastSeenAt?: Date | null };
+  const friendsList: { person: Person; staff?: boolean }[] = friendships.map((f) => ({ person: f.senderId === me ? f.receiver : f.sender }));
+  const staffPeople = staffThreadIds.filter((id) => !friendIds.has(id)).length
+    ? await prisma.user.findMany({ where: { id: { in: staffThreadIds.filter((id) => !friendIds.has(id)) } }, select: { id: true, name: true, username: true, image: true, lastSeenAt: true } })
+    : [];
+  const chats = [...friendsList, ...staffPeople.map((p) => ({ person: p, staff: true }))]
+    .map((c) => ({ ...c, last: lastBy.get(c.person.id), unread: unreadMap.get(c.person.id) ?? 0 }))
+    .sort((a, b) => (b.last?.createdAt.getTime() ?? 0) - (a.last?.createdAt.getTime() ?? 0));
+  const searching = !!q && q.trim().length >= 2;
+
   return (
-    <div className="max-w-3xl mx-auto flex flex-col gap-6">
-      <h1 className="text-xl font-bold text-white">Amigos</h1>
-
-      {/* Search */}
-      <div className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">
-        <h2 className="font-semibold text-white mb-1">Buscar jugadores</h2>
-        <p className="text-xs text-[var(--muted-foreground)] mb-3">Encuentra a cualquier jugador de GameMate por nombre o usuario.</p>
-        <form method="GET" className="flex gap-2">
-          <input
-            name="q"
-            defaultValue={q ?? ""}
-            placeholder="Nombre o @usuario..."
-            autoComplete="off"
-            className="flex-1 px-3 py-2 rounded-lg bg-[var(--muted)] border border-[var(--card-border)] text-sm text-white placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-1 focus:ring-orange-500"
-          />
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-lg bg-[var(--primary)] text-white shadow-[0_3px_0_var(--primary-edge)] active:translate-y-[3px] active:shadow-none text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors"
-          >
-            Buscar
-          </button>
+    <div className="max-w-2xl w-full min-w-0 mx-auto flex flex-col gap-4 -mx-4 sm:mx-auto">
+      <div className="px-4 sm:px-0 flex flex-col gap-3">
+        <h1 className="text-2xl font-bold text-white">Chats</h1>
+        <form method="GET" role="search" className="chat-search">
+          <Search className="w-4 h-4 text-[var(--muted-foreground)]" aria-hidden />
+          <input name="q" defaultValue={q ?? ""} placeholder="Buscar jugadores por nombre o @usuario" autoComplete="off" aria-label="Buscar jugadores" />
+          {q && <Link href="/friends" className="text-xs text-[var(--muted-foreground)]">Cancelar</Link>}
         </form>
-
-        {q && q.trim().length >= 2 && (
-          <div className="mt-4">
-            {searchResults.length === 0 ? (
-              <p className="text-sm text-[var(--muted-foreground)]">
-                No se encontraron jugadores para "{q}".
-              </p>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {searchResults.map((user) => {
-                  const isFriend = friendIds.has(user.id);
-                  const sentPending = pendingSentIds.has(user.id);
-                  const receivedPending = pendingReceivedIds.has(user.id);
-
-                  return (
-                    <div key={user.id} className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Avatar image={user.image} name={user.name} size="md" />
-                        <div>
-                          <p className="text-sm font-medium text-white">{user.name ?? "—"}</p>
-                          <p className="text-xs text-[var(--muted-foreground)]">
-                            @{user.username ?? "—"} · ⭐ {user.reputation.toFixed(1)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex-shrink-0">
-                        {isFriend ? (
-                          <span className="text-xs text-green-400 px-3 py-1 rounded-lg border border-green-500/30 bg-green-500/10">
-                            ✓ Amigos
-                          </span>
-                        ) : sentPending ? (
-                          <span className="text-xs text-[var(--muted-foreground)] px-3 py-1 rounded-lg border border-[var(--card-border)]">
-                            Solicitud enviada
-                          </span>
-                        ) : receivedPending ? (
-                          <span className="text-xs text-orange-400 px-3 py-1 rounded-lg border border-orange-500/30 bg-orange-500/10">
-                            Te envió solicitud →{" "}
-                            <Link href="/friends" className="underline">ver</Link>
-                          </span>
-                        ) : (
-                          <AddFriendForm targetId={user.id} />
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {q && q.trim().length < 2 && (
-          <p className="text-xs text-[var(--muted-foreground)] mt-2">Escribe al menos 2 caracteres.</p>
-        )}
       </div>
 
-      {/* Pending requests */}
+      {searching && (
+        <section aria-label="Resultados" className="chat-list">
+          {searchResults.length === 0 ? (
+            <p className="px-4 py-3 text-sm text-[var(--muted-foreground)]">Nadie encontrado para «{q}».</p>
+          ) : searchResults.map((user) => (
+            <div key={user.id} className="chat-row">
+              <Link href={`/players/${user.id}`} className="flex items-center gap-3 min-w-0 flex-1">
+                <Avatar image={user.image} name={user.name} size="md" />
+                <span className="min-w-0">
+                  <span className="chat-name">{user.name ?? "—"}</span>
+                  <span className="chat-prev">@{user.username ?? "—"}</span>
+                </span>
+              </Link>
+              {pendingSentIds.has(user.id) ? <span className="text-xs text-[var(--muted-foreground)]">Enviada</span>
+                : pendingReceivedIds.has(user.id) ? <span className="text-xs text-orange-300">Te la envió ↓</span>
+                : <AddFriendForm targetId={user.id} />}
+            </div>
+          ))}
+        </section>
+      )}
+      {q && q.trim().length < 2 && <p className="px-4 text-xs text-[var(--muted-foreground)]">Escribe al menos 2 caracteres.</p>}
+
       {pendingReceived.length > 0 && (
-        <div className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">
-          <h2 className="font-semibold text-white mb-4 flex items-center gap-2">
-            Solicitudes pendientes
-            <span className="text-xs bg-orange-500 text-white px-1.5 py-0.5 rounded-full">
-              {pendingReceived.length}
-            </span>
-          </h2>
-          <div className="flex flex-col gap-3">
+        <section aria-labelledby="req-h" className="flex flex-col gap-1">
+          <h2 id="req-h" className="px-4 sm:px-0 text-xs font-semibold uppercase tracking-wider text-orange-300">Solicitudes · {pendingReceived.length}</h2>
+          <div className="chat-list">
             {pendingReceived.map((f) => (
-              <div key={f.id} className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Avatar image={f.sender.image} name={f.sender.name} size="sm" />
-                  <div>
-                    <p className="text-sm font-medium text-white">{f.sender.name}</p>
-                    <p className="text-xs text-[var(--muted-foreground)]">@{f.sender.username ?? "—"}</p>
-                    {f.note && (
-                      <p className="text-xs text-[var(--muted-foreground)] mt-0.5 italic">"{f.note}"</p>
-                    )}
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <form action={acceptFriendRequestAction.bind(null, f.id)}>
-                    <button type="submit" className="px-3 py-1 text-xs rounded-lg bg-[var(--primary)] text-white shadow-[0_3px_0_var(--primary-edge)] active:translate-y-[3px] active:shadow-none hover:bg-[var(--primary-hover)] transition-colors">
-                      Aceptar
-                    </button>
-                  </form>
-                  <form action={rejectFriendRequestAction.bind(null, f.id)}>
-                    <button type="submit" className="px-3 py-1 text-xs rounded-lg bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-white transition-colors">
-                      Rechazar
-                    </button>
-                  </form>
+              <div key={f.id} className="chat-row">
+                <Link href={`/players/${f.sender.id}`} className="flex items-center gap-3 min-w-0 flex-1">
+                  <Avatar image={f.sender.image} name={f.sender.name} size="md" />
+                  <span className="min-w-0">
+                    <span className="chat-name">{f.sender.name}</span>
+                    <span className="chat-prev">{f.note ? `«${f.note}»` : "Quiere ser tu amigo"}</span>
+                  </span>
+                </Link>
+                <div className="flex gap-1.5 flex-shrink-0">
+                  <form action={acceptFriendRequestAction.bind(null, f.id)}><button className="chat-btn chat-btn--ok">Aceptar</button></form>
+                  <form action={rejectFriendRequestAction.bind(null, f.id)}><button className="chat-btn" aria-label={`Rechazar a ${f.sender.name ?? "este jugador"}`}>✕</button></form>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Friends list */}
-      <div className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">
-        <h2 className="font-semibold text-white mb-4">
-          Mis amigos ({friendships.length})
-        </h2>
-
-        {friendships.length === 0 ? (
-          <p className="text-sm text-[var(--muted-foreground)]">
-            Aún no tienes amigos. Búscalos arriba o añádelos desde el{" "}
-            <Link href="/history" className="text-orange-400 hover:underline">historial de parties</Link>.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {friendships.map((f) => {
-              const friend = f.senderId === session.user.id ? f.receiver : f.sender;
-              const unread = unreadMap.get(friend.id) ?? 0;
-              return (
-                <div key={f.id} className="flex items-center justify-between">
-                  <Link href={`/friends/${friend.id}`} className="flex items-center gap-3 group">
-                    <div className="relative">
-                      <Avatar image={friend.image} name={friend.name} size="md" />
-                      {unread > 0 && (
-                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold">
-                          {unread}
-                        </span>
-                      )}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-white group-hover:text-orange-400 transition-colors">
-                        {friend.name}
-                      </p>
-                      <p className="text-xs text-[var(--muted-foreground)]">
-                        @{friend.username ?? "—"} · ⭐ {friend.reputation.toFixed(1)}
-                      </p>
-                    </div>
-                  </Link>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/friends/${friend.id}`}
-                      className="px-3 py-1 text-xs rounded-lg bg-[var(--primary)] text-white shadow-[0_3px_0_var(--primary-edge)] active:translate-y-[3px] active:shadow-none hover:bg-[var(--primary-hover)] transition-colors"
-                    >
-                      💬 Mensaje
-                    </Link>
-                    <form action={removeFriendAction.bind(null, f.id)}>
-                      <button type="submit" className="px-3 py-1 text-xs rounded-lg bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-white transition-colors">
-                        Eliminar
-                      </button>
-                    </form>
-                  </div>
-                </div>
-              );
-            })}
+      <section aria-label="Conversaciones" className="chat-list">
+        {chats.length === 0 ? (
+          <div className="px-4 py-10 text-center">
+            <p className="text-white font-medium">Aún no tienes chats</p>
+            <p className="text-sm text-[var(--muted-foreground)] mt-1">Busca a alguien arriba o añade a tus compañeros desde el <Link href="/history" className="text-orange-400 hover:underline">historial de parties</Link>.</p>
           </div>
-        )}
-      </div>
+        ) : chats.map(({ person, last, unread, staff }) => {
+          const mine = last?.senderId === me;
+          return (
+            <Link key={person.id} href={`/friends/${person.id}`} className={`chat-row chat-row--link ${unread ? "chat-row--unread" : ""}`}>
+              <Avatar image={person.image} name={person.name} size="md" className="flex-shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="chat-name">{person.name ?? person.username ?? "—"}{staff && <span className="chat-staff">Moderación</span>}</span>
+                  {last && <time className="chat-time" dateTime={last.createdAt.toISOString()}>{chatTime(last.createdAt)}</time>}
+                </span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="chat-prev">{last ? <>{mine && <span className="text-sky-300">Tú: </span>}{last.content}</> : <span className="italic">Di hola 👋</span>}</span>
+                  {unread > 0 && <span className="chat-badge" aria-label={`${unread} sin leer`}>{unread}</span>}
+                </span>
+              </span>
+            </Link>
+          );
+        })}
+      </section>
     </div>
   );
+}
+
+// Hora al estilo WhatsApp: hoy → 22:41 · ayer → «Ayer» · esta semana → día · antes → 12/12/26
+function chatTime(d: Date): string {
+  const tz = "Europe/Madrid";
+  const day = (x: Date) => x.toLocaleDateString("es-ES", { timeZone: tz });
+  const now = new Date();
+  if (day(d) === day(now)) return d.toLocaleTimeString("es-ES", { timeZone: tz, hour: "2-digit", minute: "2-digit" });
+  if (day(d) === day(new Date(now.getTime() - 86_400_000))) return "Ayer";
+  if (now.getTime() - d.getTime() < 6 * 86_400_000) return d.toLocaleDateString("es-ES", { timeZone: tz, weekday: "long" });
+  return d.toLocaleDateString("es-ES", { timeZone: tz, day: "2-digit", month: "2-digit", year: "2-digit" });
 }
