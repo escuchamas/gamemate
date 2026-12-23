@@ -1,3 +1,4 @@
+import { RatingStars } from "@/components/rating-stars";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -81,7 +82,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         <dl className="grid grid-cols-3 border-t border-[var(--card-border)] text-center">
           <div className="py-3">
             <dt className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)]">Reputación</dt>
-            <dd className="text-white font-semibold inline-flex items-center gap-1"><Star className="w-4 h-4 text-yellow-400" aria-hidden />{player.reputation.toFixed(1)} <span className="text-xs text-[var(--muted-foreground)] font-normal">({player.reputationCount})</span></dd>
+            <dd><RatingStars value={player.reputation} count={player.reputationCount} /></dd>
           </div>
           <div className="py-3 border-x border-[var(--card-border)]">
             <dt className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)]">Parties</dt>

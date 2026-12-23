@@ -1,3 +1,4 @@
+import { RatingStars } from "@/components/rating-stars";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -109,13 +110,9 @@ export default async function ProfilePage({
             <NameEditor currentName={u.name} />
             <p className="text-sm text-[var(--muted-foreground)]">@{u.username ?? "—"}</p>
             <AgeEditor currentAge={u.age ?? null} />
-            <div className="flex items-center gap-2 mt-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mt-1">
               <LevelChip level={xp.level} />
-              <span className="text-yellow-400" aria-hidden>★</span>
-              <span className="text-white font-semibold">{u.reputation.toFixed(1)}</span>
-              <span className="text-xs text-[var(--muted-foreground)]">
-                ({t("ratings", { count: u.reputationCount })})
-              </span>
+              <RatingStars value={u.reputation} count={u.reputationCount} />
               {u.phoneVerified && <Badge variant="success">{t("phoneVerified")}</Badge>}
               {u.emailVerified && <Badge variant="success">{t("emailVerified")}</Badge>}
             </div>
