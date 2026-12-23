@@ -3,8 +3,9 @@
 
 export type CatalogResult = { igdbId: number; name: string; coverImageId: string | null; year: number | null; genres: string[] };
 
-const ID = process.env.IGDB_CLIENT_ID;
-const SECRET = process.env.IGDB_CLIENT_SECRET;
+// trim: al pegar en Vercel se cuelan espacios o saltos de línea
+const ID = process.env.IGDB_CLIENT_ID?.trim();
+const SECRET = process.env.IGDB_CLIENT_SECRET?.trim();
 
 // Token de aplicación (dura ~60 días): se guarda en memoria del proceso
 let token: { value: string; exp: number } | null = null;
