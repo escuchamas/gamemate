@@ -164,6 +164,16 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // Bots desactivados (23/12/2026): ya no se crean parties de demo y se cierran las que queden.
+  // Para reactivarlos, poner DEMO_PARTIES=on en Vercel.
+  if (process.env.DEMO_PARTIES !== "on") {
+    const closed = await prisma.party.updateMany({
+      where: { creator: { email: { endsWith: DEMO_EMAIL_DOMAIN } }, status: { in: ["OPEN", "FULL", "IN_GAME"] } },
+      data: { status: "CLOSED" },
+    });
+    return NextResponse.json({ disabled: true, closed: closed.count });
+  }
+
   const demoUsers = await prisma.user.findMany({
     where: { email: { endsWith: DEMO_EMAIL_DOMAIN } },
     select: { id: true },
