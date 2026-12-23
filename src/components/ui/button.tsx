@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { cn } from "@/lib/utils";
 import { type ButtonHTMLAttributes, forwardRef } from "react";
@@ -23,16 +23,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const base =
-      "inline-flex items-center justify-center gap-2 font-semibold rounded-[10px] transition-all [font-family:var(--font-display),var(--font-body),sans-serif] tracking-[0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
+      "btn-fx inline-flex items-center justify-center gap-2 font-semibold rounded-[10px] transition-all [font-family:var(--font-display),var(--font-body),sans-serif] tracking-[0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
 
     const variants = {
       primary:
-        "bg-[var(--primary)] text-white shadow-[0_3px_0_var(--primary-edge)] hover:bg-[var(--primary-hover)] active:translate-y-[3px] active:shadow-none",
+        "btn-fx--shine bg-[var(--primary)] text-white shadow-[0_3px_0_var(--primary-edge)] hover:bg-[var(--primary-hover)] active:translate-y-[3px] active:shadow-none",
       secondary:
         "bg-transparent text-[var(--foreground)] shadow-[inset_0_0_0_1.5px_var(--card-border)] hover:bg-[var(--card)]",
       ghost:
         "text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)]",
-      danger: "bg-red-600 text-white shadow-[0_3px_0_#991b1b] hover:bg-red-500 active:translate-y-[3px] active:shadow-none",
+      danger: "btn-fx--shine bg-red-600 text-white shadow-[0_3px_0_#991b1b] hover:bg-red-500 active:translate-y-[3px] active:shadow-none",
       outline:
         "text-[var(--primary)] shadow-[inset_0_0_0_1.5px_var(--primary)] hover:bg-[var(--primary)]/10",
     };
