@@ -32,7 +32,7 @@ export async function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--card-border)] bg-[var(--background)]/80 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+      <div className="nav-inner max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
         {/* Left: hamburger (mobile) + logo */}
         <div className="flex items-center gap-2">
           <MobileMenu
@@ -51,7 +51,7 @@ export async function Navbar() {
         </div>
 
         {/* Nav links */}
-        <nav className="hidden sm:flex items-center gap-0.5">
+        <nav className="nav-links hidden sm:flex items-center gap-0.5">
           <NavLink href="/parties" exact>
             {t("parties")}
           </NavLink>

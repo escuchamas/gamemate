@@ -5,6 +5,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { SideLeft } from "@/components/layout/side/side-left";
+import { SideRight } from "@/components/layout/side/side-right";
 
 export default async function MainLayout({
   children,
@@ -44,9 +46,18 @@ export default async function MainLayout({
     <>
       <Navbar />
       {showOnboarding && <OnboardingModal />}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8">
-        {children}
-      </main>
+      {counts && session?.user?.id ? (
+        // PC ancho: juegos a la izquierda, contenido en medio, salas/chats/amigos a la derecha
+        <div className="app-shell flex-1 w-full mx-auto px-4 py-8">
+          <aside className="side side--left" aria-label="Navegación lateral"><SideLeft /></aside>
+          <main className="min-w-0">{children}</main>
+          <aside className="side side--right" aria-label="Tus salas, chats y amigos"><SideRight userId={session.user.id} friendRequests={counts.friends} /></aside>
+        </div>
+      ) : (
+        <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8">
+          {children}
+        </main>
+      )}
       <div className={counts ? "has-bnav" : undefined}>
         <Footer />
       </div>
