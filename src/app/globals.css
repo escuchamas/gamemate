@@ -573,3 +573,15 @@ a.side-row:hover, .side-row--friend:hover { background: var(--muted); }
   85%, 100% { transform: rotate(6deg) translateX(0) scale(1); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .disc-fun, .disc-fun::after, .disc-fun-cards span { animation: none !important; } }
+
+/* Botón «Filtros» y panel plegable */
+.pf-toggle { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--muted); color: var(--muted-foreground); font-size: .8125rem; font-weight: 600; transition: color .15s, border-color .15s, background .15s; }
+.pf-toggle:hover, .pf-toggle[aria-expanded="true"] { color: #fff; }
+.pf-toggle--on { color: #fff; border-color: #f97316; background: color-mix(in srgb, #f97316 14%, var(--muted)); }
+.pf-toggle-n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; font-size: .6875rem; font-weight: 800; background: #f97316; color: #fff; }
+.pf-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s cubic-bezier(.3,.8,.3,1); }
+.pf-panel > div { overflow: hidden; }
+.pf-panel--open { grid-template-rows: 1fr; }
+.pf-clear { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; color: var(--muted-foreground); padding: 2px 4px; }
+.pf-clear:hover { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .pf-panel { transition: none; } }

@@ -105,6 +105,28 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
 
   const completion = await getCompletionSteps(session.user.id);
 
+  // En móvil, etiquetas cortas para que quepa el botón Filtros en la misma fila
+  const tabs = (
+      <div className="grid grid-cols-2 sm:inline-grid gap-1 bg-[var(--muted)] rounded-xl p-1">
+        <Link
+          href="/parties"
+          className={`px-3 sm:px-4 py-2 rounded-lg whitespace-nowrap text-sm font-medium text-center transition-all ${
+            !isMine ? "bg-[var(--card)] text-white shadow-sm" : "text-[var(--muted-foreground)] hover:text-white"
+          }`}
+        >
+          <span className="sm:hidden">Todas</span><span className="hidden sm:inline">{t("allParties")}</span>
+        </Link>
+        <Link
+          href="/parties?tab=mine"
+          className={`px-3 sm:px-4 py-2 rounded-lg whitespace-nowrap text-sm font-medium text-center transition-all ${
+            isMine ? "bg-[var(--card)] text-white shadow-sm" : "text-[var(--muted-foreground)] hover:text-white"
+          }`}
+        >
+          <span className="sm:hidden">Mías</span><span className="hidden sm:inline">{t("myParties")}</span>
+        </Link>
+      </div>
+  );
+
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
       <ProfileCompletion steps={completion} />
@@ -127,28 +149,10 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="grid grid-cols-2 sm:flex gap-1 bg-[var(--muted)] rounded-xl p-1 sm:w-fit">
-        <Link
-          href="/parties"
-          className={`px-4 py-2 rounded-lg text-sm font-medium text-center transition-all ${
-            !isMine ? "bg-[var(--card)] text-white shadow-sm" : "text-[var(--muted-foreground)] hover:text-white"
-          }`}
-        >
-          {t("allParties")}
-        </Link>
-        <Link
-          href="/parties?tab=mine"
-          className={`px-4 py-2 rounded-lg text-sm font-medium text-center transition-all ${
-            isMine ? "bg-[var(--card)] text-white shadow-sm" : "text-[var(--muted-foreground)] hover:text-white"
-          }`}
-        >
-          {t("myParties")}
-        </Link>
-      </div>
-
-      {/* Filters — only on "all" tab */}
-      {!isMine && <PartiesFilter game={params.game} skill={params.skill} status={params.status} />}
+      {/* Pestañas + botón Filtros (los filtros solo en «Todas») */}
+      {isMine ? tabs : (
+        <PartiesFilter game={params.game} skill={params.skill} status={params.status}>{tabs}</PartiesFilter>
+      )}
 
 
       {parties.length === 0 ? (
