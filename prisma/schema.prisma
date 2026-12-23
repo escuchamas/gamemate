@@ -255,6 +255,8 @@ model Party {
   pokemonMode      String? // Solo POKEMON: DUALOCKE, SOUL_LINK, NUZLOCKE_COOP, RACE
   mediaId          String? // Solo WATCH: la serie o anime que se ve (MediaTitle)
   watchPace        String? // Solo WATCH: ritmo acordado (ej: "2 capítulos por semana")
+  weeklyDay        Int? // Quedada semanal: 0 = domingo … 4 = jueves … 6 = sábado (hora de España)
+  weeklyTime       String? // Quedada semanal: "HH:MM" en hora de España
   creatorId        String
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt

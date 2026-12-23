@@ -57,7 +57,7 @@ export const createPartySchema = z.object({
     error: "Selecciona un nivel",
   }),
   minPlayers: z.number().int().min(2).max(6),
-  maxPlayers: z.number().int().min(2).max(6),
+  maxPlayers: z.number().int().min(2).max(10),
   language: z.string().min(2).max(5),
   modded: z.boolean(),
   modTags: z.array(z.string().max(50)).max(10).optional(),
@@ -68,6 +68,8 @@ export const createPartySchema = z.object({
   mediaSource: z.enum(["anilist", "tvmaze"]).optional(),
   mediaExternalId: z.string().regex(/^\d{1,10}$/).optional(),
   watchPace: z.string().trim().max(60).optional(),
+  weeklyDay: z.number().int().min(0).max(6).optional(),
+  weeklyTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: "Hora no válida" }).optional(),
   selectedRules: z.array(z.string()),
   customRules: z.array(
     z.object({

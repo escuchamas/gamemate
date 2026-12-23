@@ -11,6 +11,8 @@ import type { Game, SkillLevel } from "@/generated/prisma/client";
 import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
 import { Layers } from "lucide-react";
+import { isOfficialHost } from "@/lib/admin";
+import { isValidSchedule } from "@/lib/schedule";
 import { ProfileCompletion } from "@/components/profile/profile-completion";
 import { getCompletionSteps } from "@/lib/profile-completion";
 
@@ -36,7 +38,7 @@ const PARTY_SELECT = {
   media: { select: { title: true, posterUrl: true } },
   skillLevel: true, status: true, maxPlayers: true, language: true,
   minecraftVersion: true, lolRoles: true, lolRankMin: true, lolRankMax: true,
-  modded: true, createdAt: true,
+  modded: true, createdAt: true, weeklyDay: true, weeklyTime: true,
   creator: { select: { name: true, image: true, email: true } },
   _count: { select: { members: true } },
 } as const;
@@ -96,6 +98,9 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
     // Reales primero, demo rellenan hasta TARGET_VISIBLE
     const demoSlots = Math.max(0, TARGET_VISIBLE - realParties.length);
     parties = [...realParties, ...demoParties.slice(0, demoSlots)];
+    // Eventos oficiales (quedada semanal de un admin) siempre arriba
+    const isOfficial = (p: (typeof allParties)[number]) => isOfficialHost(p.creator.email) && isValidSchedule(p.weeklyDay, p.weeklyTime);
+    parties = [...parties.filter(isOfficial), ...parties.filter((p) => !isOfficial(p))];
   }
 
   const completion = await getCompletionSteps(session.user.id);
@@ -185,6 +190,9 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
               creatorName={party.creator.name}
               creatorImage={party.creator.image}
               createdAt={party.createdAt}
+              weeklyDay={party.weeklyDay}
+              weeklyTime={party.weeklyTime}
+              official={isOfficialHost(party.creator.email) && isValidSchedule(party.weeklyDay, party.weeklyTime)}
             />
           ))}
         </div>

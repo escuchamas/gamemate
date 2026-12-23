@@ -77,6 +77,11 @@ import { resolveExpiredKickProposalsAction } from "@/actions/party";
 import { RatePlayerButton } from "./rate-player-button";
 import type { PartyStatus } from "@/generated/prisma/client";
 import { GameIcon } from "@/components/game-icon";
+import { CalendarClock, CalendarPlus } from "lucide-react";
+import { VoiceRoom } from "@/components/party/voice-room";
+import { isValidSchedule, nextSession, relativeSession, googleCalendarUrl, WEEKDAYS } from "@/lib/schedule";
+import { isOfficialHost } from "@/lib/admin";
+import { SITE_URL } from "@/lib/seo";
 
 interface PartyPageProps {
   params: Promise<{ id: string; locale: string }>;
@@ -103,7 +108,7 @@ export default async function PartyPage({ params }: PartyPageProps) {
     where: { id },
     include: {
       media: true,
-      creator: { select: { id: true, name: true, username: true } },
+      creator: { select: { id: true, name: true, username: true, email: true } },
       members: {
         include: {
           user: {
@@ -206,6 +211,33 @@ export default async function PartyPage({ params }: PartyPageProps) {
               {PARTY_STATUS_LABELS[party.status]}
             </Badge>
           </div>
+
+          {isValidSchedule(party.weeklyDay, party.weeklyTime) && (() => {
+            const next = nextSession(party.weeklyDay!, party.weeklyTime!);
+            const official = isOfficialHost(party.creator.email);
+            return (
+              <div className="event-banner mb-4">
+                <span className="event-banner-ico"><CalendarClock className="w-6 h-6" aria-hidden /></span>
+                <div className="flex-1 min-w-[12rem]">
+                  <p className="text-xs uppercase tracking-wide text-orange-300 font-semibold">{official ? "Evento oficial de GameMate" : "Quedada semanal"}</p>
+                  <p className="text-white font-bold">Cada {WEEKDAYS[party.weeklyDay!].toLowerCase()} a las {party.weeklyTime} <span className="text-[var(--muted-foreground)] font-normal text-sm">(hora de España)</span></p>
+                  <p className="text-sm">
+                    {next.live
+                      ? <span className="event-live">¡En marcha ahora!</span>
+                      : <span className="text-[var(--accent)] font-semibold">{relativeSession(party.weeklyDay!, party.weeklyTime!)} · {next.start.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid" })}</span>}
+                  </p>
+                </div>
+                <a
+                  href={googleCalendarUrl({ title: `${party.name} · GameMate`, details: `Quedada semanal en GameMate: ${SITE_URL}/es/parties/${party.id}`, day: party.weeklyDay!, time: party.weeklyTime! })}
+                  target="_blank"
+                  rel="noopener"
+                  className="discover-btn"
+                >
+                  <CalendarPlus className="w-4 h-4" aria-hidden /> Añadir al calendario
+                </a>
+              </div>
+            );
+          })()}
 
           {party.description && (
             <p className="text-sm text-[var(--muted-foreground)] mb-4">
@@ -318,6 +350,9 @@ export default async function PartyPage({ params }: PartyPageProps) {
             {t("requiredLegend")} &nbsp;·&nbsp; {t("optionalLegend")}
           </p>
         </div>
+
+        {/* Voz (solo miembros; party no cerrada) */}
+        {isMember && session && party.status !== "CLOSED" && !!process.env.LIVEKIT_URL && <VoiceRoom partyId={party.id} />}
 
         {/* Chat */}
         {isMember && session && (

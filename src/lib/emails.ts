@@ -17,8 +17,8 @@ export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "fernandomcq123@gmail.com"
 export const DEMO_EMAIL_DOMAIN = "@gamemate-demo.fake";
 const FROM = process.env.EMAIL_FROM ?? "GameMate <noreply@gamemate.es>";
 
-export type EmailType = "flow1" | "flow2" | "flow3" | "monthly" | "reactivation" | "admin_report";
-export type EmailTemplate = "welcome" | "comeback" | "nudge" | "highlights" | "admin_report";
+export type EmailType = "flow1" | "flow2" | "flow3" | "monthly" | "reactivation" | "admin_report" | "party_request";
+export type EmailTemplate = "welcome" | "comeback" | "nudge" | "highlights" | "admin_report" | "join_request";
 
 // ─── Baja ─────────────────────────────────────────────────────────────────────
 
@@ -117,6 +117,26 @@ function firstName(name: string | null): string {
 }
 
 // ─── Emails a usuarios ────────────────────────────────────────────────────────
+
+/**
+ * Transaccional: alguien pide unirse a tu party. Va aunque el usuario se haya dado de baja de
+ * los automáticos (es una acción sobre algo suyo), pero sin enlace de baja de marketing.
+ */
+export async function sendJoinRequestEmail(
+  to: { id: string; email: string; name: string | null },
+  opts: { requesterName: string | null; partyId: string; partyName: string; message?: string | null; weekly?: string | null }
+) {
+  const who = escapeHtml(opts.requesterName?.trim() || "Alguien");
+  const party = escapeHtml(opts.partyName);
+  const html = layout(
+    `${h1(`${who} quiere unirse a tu party`)}
+    ${p(`Hola, ${firstName(to.name)}. <strong>${who}</strong> ha pedido entrar en <strong>${party}</strong>${opts.weekly ? ` (${escapeHtml(opts.weekly)})` : ""}.`)}
+    ${opts.message ? p(`<span style="color:#9ca3af">Su mensaje:</span><br>«${escapeHtml(opts.message)}»`) : ""}
+    ${p("Si nadie responde, la gente piensa que la party está abandonada. Acepta o rechaza en un clic:")}
+    ${cta(`${SITE_URL}/es/parties/${opts.partyId}`, "Ver la solicitud")}`
+  );
+  await send({ to: to.email, subject: `${opts.requesterName?.trim() || "Alguien"} quiere unirse a «${opts.partyName}»`, html, type: "party_request", template: "join_request" });
+}
 
 type Recipient = { id: string; email: string; name: string | null };
 
