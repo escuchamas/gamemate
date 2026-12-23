@@ -13,6 +13,7 @@ import {
 import { formatRelativeTime } from "@/lib/utils";
 import type { Game, SkillLevel, PartyStatus } from "@/generated/prisma/client";
 import { GameIcon } from "@/components/game-icon";
+import { officialCover } from "@/lib/catalog";
 import { CalendarClock, BadgeCheck } from "lucide-react";
 import { isValidSchedule, relativeSession, WEEKDAYS } from "@/lib/schedule";
 
@@ -83,6 +84,8 @@ export function PartyCard({
   createdAt,
 }: PartyCardProps) {
   // En «ver juntos» la portada es la del título (CDN de AniList / TVmaze, sin optimizar)
+  // Juegos con portada oficial (IGDB): fondo difuminado + la portada a la izquierda, como una estantería
+  const official3x4 = !media ? officialCover(game) : null;
   const cover = media?.posterUrl ?? GAME_COVERS[game];
 
   return (
@@ -90,7 +93,24 @@ export function PartyCard({
       <div className={`rounded-xl bg-[var(--card)] border overflow-hidden hover:border-orange-500/50 transition-all hover:shadow-lg hover:shadow-orange-500/5 ${official ? "party-official" : "border-[var(--card-border)]"}`}>
 
         {/* Cover image / header */}
-        {cover ? (
+        {official3x4 ? (
+          <div className="relative h-28 w-full overflow-hidden">
+            <img src={official3x4} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-60" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/30" />
+            {official && <span className="party-official-tag"><BadgeCheck className="w-3.5 h-3.5" aria-hidden /> Evento oficial</span>}
+            <div className="relative h-full flex items-end gap-3 px-3 py-2.5">
+              <img src={official3x4} alt={`Portada oficial de ${GAME_LABELS[game]}`} loading="lazy"
+                className="h-[92px] aspect-[3/4] rounded-md object-cover shadow-lg shadow-black/50 ring-1 ring-white/10 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:rotate-[-1deg]" />
+              <div className="min-w-0 flex-1 flex flex-col gap-1 pb-0.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-white/70 truncate">{GAME_LABELS[game]}</span>
+                <div className="flex items-end justify-between gap-2">
+                  <h3 className="font-semibold text-sm text-white truncate group-hover:text-orange-300 transition-colors leading-tight">{name}</h3>
+                  <Badge variant={statusVariant[status]} className="flex-shrink-0">{PARTY_STATUS_LABELS[status]}</Badge>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : cover ? (
           <div className="relative h-28 w-full overflow-hidden">
             <Image
               src={cover}

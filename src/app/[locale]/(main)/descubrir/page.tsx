@@ -1,3 +1,4 @@
+import { officialCover } from "@/lib/catalog";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -76,7 +77,7 @@ export default async function DescubrirPage() {
         description: p.description,
         gameName: p.game === "OTHER" ? p.gameLabel ?? "Otro juego" : p.game === "WATCH" ? p.media?.title ?? "Ver juntos" : p.game === "POKEMON" && p.pokemonGame ? `Pokémon ${p.pokemonGame}` : GAME_LABELS[p.game],
         game: p.game,
-        cover: p.media?.posterUrl ?? COVERS[p.game] ?? null,
+        cover: p.media?.posterUrl ?? officialCover(p.game, "cover_big_2x") ?? COVERS[p.game] ?? null,
         skill: SKILL_LABELS[p.skillLevel],
         members: p.members.map((m) => ({ id: m.user.id, name: m.user.name, image: m.user.image, voicePref: m.user.gamerProfile?.voicePref ?? null, goal: m.user.gamerProfile?.goal ?? null })),
         memberCount: p._count.members,

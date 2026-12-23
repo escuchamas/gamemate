@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { NOINDEX } from "@/lib/seo";
 import { GAME_LABELS } from "@/lib/constants";
-import { igdbCover } from "@/lib/catalog";
+import { officialCover, igdbCover } from "@/lib/catalog";
 import { isOfficialHost } from "@/lib/admin";
 import { isValidSchedule, nextSession, relativeSession, scheduleLabel } from "@/lib/schedule";
 import { ChevronRight, Plus, Users, Heart, X, ArrowRight } from "lucide-react";
@@ -108,7 +108,7 @@ export async function InicioView({ me }: { me: string }) {
   // ─── Juegos recientes: los de tus parties y los de tu perfil (IGDB)
   const gseen = new Set<string>();
   const partyGames = myMemberships.filter((m) => m.party.game !== "OTHER" && !gseen.has(m.party.game) && !!gseen.add(m.party.game))
-    .map((m) => ({ key: m.party.game, name: label(m.party.game), img: ART[m.party.game] ?? null, href: `/parties?game=${m.party.game}`, wide: true }));
+    .map((m) => { const oc = officialCover(m.party.game); return { key: m.party.game, name: label(m.party.game), img: oc ?? ART[m.party.game] ?? null, href: `/parties?game=${m.party.game}`, wide: !oc }; });
   const profileGames = myGames.map((g) => ({ key: g.game.id, name: g.game.name, img: igdbCover(g.game.coverImageId), href: "/profile#mis-juegos", wide: false }));
   const games = [...partyGames, ...profileGames].slice(0, 12);
   const nowMs = now.getTime();
