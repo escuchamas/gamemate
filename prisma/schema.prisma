@@ -937,3 +937,21 @@ model UserGame {
   @@unique([userId, gameId])
   @@index([gameId])
 }
+
+// ─── DESTACADOS (hueco reservado arriba en Inicio, lo gestiona el admin) ─────
+model FeaturedEvent {
+  id        String    @id @default(cuid())
+  kicker    String    @db.VarChar(40) // «Concurso de mundos»
+  title     String    @db.VarChar(100)
+  subtitle  String?   @db.VarChar(200)
+  imageUrl  String?   @db.VarChar(400) // Cloudinary
+  startsAt  DateTime // el temporizador cuenta hasta aquí
+  endsAt    DateTime? // sin fecha: sigue visible hasta ocultarlo
+  ctaLabel  String    @default("Más info") @db.VarChar(30)
+  href      String    @db.VarChar(300) // ruta interna (/parties/…) o https
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([active, startsAt])
+}
