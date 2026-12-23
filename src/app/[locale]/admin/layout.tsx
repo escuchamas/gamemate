@@ -1,4 +1,4 @@
-import { isAdmin } from "@/lib/admin";
+import { getStaff } from "@/lib/staff";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -15,7 +15,7 @@ const DAY = 24 * 60 * 60 * 1000;
 async function getStats() {
   const real = { NOT: { email: { endsWith: DEMO_EMAIL_DOMAIN } } };
   const weekAgo = new Date(Date.now() - 7 * DAY);
-  const [users, verified, newUsers, active, openParties, servers, emailsSent, emailsOpened, unread, reports] = await Promise.all([
+  const [users, verified, newUsers, active, openParties, servers, emailsSent, emailsOpened, unread, reports, appeals] = await Promise.all([
     prisma.user.count({ where: real }),
     prisma.user.count({ where: { ...real, emailVerified: { not: null } } }),
     prisma.user.count({ where: { ...real, createdAt: { gte: weekAgo } } }),
@@ -26,12 +26,15 @@ async function getStats() {
     prisma.emailLog.count({ where: { userId: { not: null }, sentAt: { gte: weekAgo }, openedAt: { not: null } } }),
     prisma.contactMessage.count({ where: { read: false } }),
     prisma.report.count({ where: { status: "PENDING" } }),
+    prisma.banAppeal.count({ where: { status: "PENDING" } }),
   ]);
-  return { users, verified, newUsers, active, openParties, servers, emailsSent, emailsOpened, unread, reports };
+  return { users, verified, newUsers, active, openParties, servers, emailsSent, emailsOpened, unread, reports, appeals };
 }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  if (!(await isAdmin())) redirect("/");
+  // Dueño o moderador; cada uno ve solo lo que puede gestionar
+  const staff = await getStaff();
+  if (!staff) redirect("/");
 
   const s = await getStats();
   // Datos reales (sin cuentas de demo), última semana
@@ -53,6 +56,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 <img src="/icon.png" alt="GameMate" className="h-7 w-7 rounded-full" />
               </Link>
               <p className="font-semibold text-white truncate [font-family:var(--font-display),sans-serif]">Panel de GameMate</p>
+              {!staff.owner && <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Moderador</span>}
             </div>
             <Link
               href="/parties"
@@ -61,12 +65,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               Volver a la web
             </Link>
           </div>
-          <AdminNav unreadMessages={s.unread} openReports={s.reports} />
+          <AdminNav unreadMessages={staff.owner ? s.unread : 0} openReports={s.reports} pendingAppeals={staff.owner ? s.appeals : 0} owner={staff.owner} perms={staff.perms} />
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8 flex flex-col gap-8">
-        <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {staff.owner && <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {stats.map((st) => (
             <div key={st.label} className="rounded-[14px] bg-[var(--card)] border-[1.5px] border-[var(--card-border)] px-4 py-3">
               <dt className="text-sm text-[var(--muted-foreground)]">{st.label}</dt>
@@ -76,7 +80,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </dd>
             </div>
           ))}
-        </dl>
+        </dl>}
         <div>{children}</div>
       </main>
     </div>

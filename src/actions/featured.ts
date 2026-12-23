@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin";
+import { requirePerm } from "@/lib/staff";
 import { isOurImage } from "@/lib/fangames";
 import { fromMadrid } from "@/lib/schedule";
 
@@ -20,7 +20,7 @@ function validHref(h: string): boolean {
 }
 
 export async function saveFeaturedAction(_: FeaturedResult, fd: FormData): Promise<FeaturedResult> {
-  await requireAdmin();
+  await requirePerm("featured");
   const id = text(fd.get("id"), 40);
   const kicker = text(fd.get("kicker"), 40);
   const title = text(fd.get("title"), 100);
@@ -46,7 +46,7 @@ export async function saveFeaturedAction(_: FeaturedResult, fd: FormData): Promi
 }
 
 export async function toggleFeaturedAction(id: string): Promise<void> {
-  await requireAdmin();
+  await requirePerm("featured");
   const e = await prisma.featuredEvent.findUnique({ where: { id }, select: { active: true } });
   if (!e) return;
   await prisma.featuredEvent.update({ where: { id }, data: { active: !e.active } });
@@ -55,7 +55,7 @@ export async function toggleFeaturedAction(id: string): Promise<void> {
 }
 
 export async function deleteFeaturedAction(id: string): Promise<void> {
-  await requireAdmin();
+  await requirePerm("featured");
   await prisma.featuredEvent.delete({ where: { id } }).catch(() => {});
   revalidatePath("/admin/destacados");
   revalidatePath("/inicio");

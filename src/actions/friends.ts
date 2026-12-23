@@ -1,9 +1,12 @@
 "use server";
 
+import { getStaff, logModAction } from "@/lib/staff";
+
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { createNotification } from "@/lib/notifications";
+import { sendNoticeEmails } from "@/lib/emails";
 
 type ActionResult = { error?: string; success?: string };
 
@@ -120,10 +123,26 @@ export async function sendDirectMessageAction(receiverId: string, content: strin
     },
   });
 
-  if (!friendship) return { error: "Solo puedes escribir a tus amigos" };
+  // Sin amistad, solo el equipo con permiso puede escribir; el mensaje sale marcado y queda en el registro
+  let fromStaff = false;
+  // Quien recibió un mensaje del equipo puede contestar en esa conversación
+  const staffThread = !friendship && !!(await prisma.directMessage.findFirst({ where: { senderId: receiverId, receiverId: session.user.id, fromStaff: true }, select: { id: true } }));
+  if (!friendship && !staffThread) {
+    const staff = await getStaff();
+    if (!staff?.perms.message) return { error: "Solo puedes escribir a tus amigos" };
+    if (receiverId === session.user.id) return { error: "No puedes escribirte a ti mismo" };
+    const target = await prisma.user.findUnique({ where: { id: receiverId }, select: { username: true, name: true } });
+    if (!target) return { error: "Ese usuario no existe" };
+    fromStaff = true;
+    await logModAction({ actorId: staff.userId, action: "STAFF_MESSAGE", targetUserId: receiverId, targetLabel: target.username ?? target.name ?? receiverId, reason: content.trim().slice(0, 300) });
+    // Sin amistad no aparece en sus chats: se le avisa para que lo vea y pueda contestar
+    await createNotification({ userId: receiverId, type: "STAFF_MESSAGE", title: "Mensaje del equipo de moderación", body: "Tienes un mensaje del equipo de GameMate. Puedes contestar en la misma conversación.", link: `/friends/${session.user.id}` }).catch(() => {});
+    await sendNoticeEmails([receiverId], { kind: "transactional", subject: "Tienes un mensaje del equipo de GameMate", title: "Mensaje del equipo de moderación",
+      paragraphs: ["El equipo de GameMate te ha escrito un mensaje. Por privacidad no lo copiamos aquí: entra para leerlo y contestar si quieres."], cta: { href: `/friends/${session.user.id}`, label: "Leer el mensaje" } });
+  }
 
   await prisma.directMessage.create({
-    data: { senderId: session.user.id, receiverId, content: content.trim() },
+    data: { senderId: session.user.id, receiverId, content: content.trim(), fromStaff },
   });
 
   return { success: "ok" };

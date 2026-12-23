@@ -73,6 +73,9 @@ model User {
   fanGameVotes           FanGameVote[]
   userGames              UserGame[]
   emailLogs              EmailLog[]
+  moderator              Moderator?
+  modActions             ModAction[]           @relation("ModActor")
+  banAppeals             BanAppeal[]
 }
 
 model Account {
@@ -260,6 +263,8 @@ model Party {
   creatorId        String
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
+  closedAt         DateTime? // cuándo el líder la dio por completada (cuenta para la experiencia)
+  closedByStaff    Boolean           @default(false) // cerrada por moderación: no da experiencia
 
   creator       User                @relation("PartyCreator", fields: [creatorId], references: [id])
   media         MediaTitle?         @relation(fields: [mediaId], references: [id])
@@ -673,6 +678,7 @@ model DirectMessage {
   receiverId String
   content    String   @db.VarChar(1000)
   read       Boolean  @default(false)
+  fromStaff  Boolean  @default(false) // enviado por un moderador/admin a alguien que no es su amigo
   createdAt  DateTime @default(now())
 
   sender   User @relation("DMSender", fields: [senderId], references: [id], onDelete: Cascade)
@@ -954,4 +960,49 @@ model FeaturedEvent {
   updatedAt DateTime  @updatedAt
 
   @@index([active, startsAt])
+}
+
+// ─── MODERACIÓN: equipo, registro de acciones y réplicas de baneados ─────────
+// El dueño (ADMIN_EMAILS) lo puede todo; cada moderador solo lo que tenga activado.
+model Moderator {
+  userId            String   @id
+  canBan            Boolean  @default(false)
+  canDeleteParties  Boolean  @default(false)
+  canMessageAnyone  Boolean  @default(false)
+  canManageFeatured Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Cada ban, desban, borrado de party o mensaje de moderación queda aquí con su justificación
+model ModAction {
+  id            String   @id @default(cuid())
+  actorId       String? // se conserva el registro aunque el moderador borre su cuenta
+  action        String   @db.VarChar(30) // BAN | UNBAN | DELETE_PARTY | STAFF_MESSAGE | APPEAL_ACCEPTED | APPEAL_REJECTED
+  targetUserId  String?
+  targetPartyId String?
+  targetLabel   String   @db.VarChar(200) // nombre del usuario o de la party en ese momento
+  reason        String   @db.VarChar(1000)
+  createdAt     DateTime @default(now())
+
+  actor User? @relation("ModActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+// Réplica del baneado (llega por el enlace del correo de baneo)
+model BanAppeal {
+  id         String    @id @default(cuid())
+  userId     String
+  message    String    @db.VarChar(2000)
+  status     String    @default("PENDING") @db.VarChar(20) // PENDING | ACCEPTED | REJECTED
+  adminNote  String?   @db.VarChar(1000)
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
 }

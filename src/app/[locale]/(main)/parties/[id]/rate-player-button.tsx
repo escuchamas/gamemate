@@ -26,9 +26,11 @@ interface Props {
   ratedName: string;
   partyId: string;
   existingRating: ExistingRating | null;
+  /** El formulario abierto ocupa toda la fila (historial) */
+  wide?: boolean;
 }
 
-export function RatePlayerButton({ ratedId, ratedName, partyId, existingRating }: Props) {
+export function RatePlayerButton({ ratedId, ratedName, partyId, existingRating, wide }: Props) {
   const [open, setOpen] = useState(false);
   const [stars, setStars] = useState(existingRating?.overallRating ?? 5);
   const [endorsed, setEndorsed] = useState<Set<TraitKey>>(
@@ -76,13 +78,13 @@ export function RatePlayerButton({ ratedId, ratedName, partyId, existingRating }
         onClick={() => setOpen(true)}
         className="text-xs text-[var(--muted-foreground)] hover:text-orange-400 transition-colors flex items-center gap-1"
       >
-        {alreadyRated ? "✓ Valorado · Editar" : "⭐ Valorar"}
+        {alreadyRated ? "✓ Valorado · Editar" : "☆ Valorar"}
       </button>
     );
   }
 
   return (
-    <div className="mt-2 rounded-xl border border-[var(--card-border)] bg-[var(--muted)] p-4 flex flex-col gap-3">
+    <div className={`mt-2 rounded-xl border border-[var(--card-border)] bg-[var(--muted)] p-4 flex flex-col gap-3 ${wide ? "basis-full w-full order-last" : ""}`}>
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-white">¿Qué destacarías de {ratedName}?</p>
         <button

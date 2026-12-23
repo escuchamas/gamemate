@@ -17,8 +17,8 @@ export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "fernandomcq123@gmail.com"
 export const DEMO_EMAIL_DOMAIN = "@gamemate-demo.fake";
 const FROM = process.env.EMAIL_FROM ?? "GameMate <noreply@gamemate.es>";
 
-export type EmailType = "flow1" | "flow2" | "flow3" | "monthly" | "reactivation" | "admin_report" | "party_request";
-export type EmailTemplate = "welcome" | "comeback" | "nudge" | "highlights" | "admin_report" | "join_request";
+export type EmailType = "flow1" | "flow2" | "flow3" | "monthly" | "reactivation" | "admin_report" | "party_request" | "moderation";
+export type EmailTemplate = "welcome" | "comeback" | "nudge" | "highlights" | "admin_report" | "join_request" | "ban" | "appeal_result" | "notice";
 
 // ─── Baja ─────────────────────────────────────────────────────────────────────
 
@@ -136,6 +136,55 @@ export async function sendJoinRequestEmail(
     ${cta(`${SITE_URL}/es/parties/${opts.partyId}`, "Ver la solicitud")}`
   );
   await send({ to: to.email, subject: `${opts.requesterName?.trim() || "Alguien"} quiere unirse a «${opts.partyName}»`, html, type: "party_request", template: "join_request" });
+}
+
+/** Transaccional: cuenta suspendida, con motivo y enlace para dar su versión (réplica). */
+export async function sendBanEmail(to: { email: string; name: string | null }, opts: { reason: string; appealUrl: string }) {
+  const html = layout(
+    `${h1("Tu cuenta está suspendida")}
+    ${p(`Hola, ${firstName(to.name)}. Hemos suspendido tu cuenta de GameMate por este motivo:`)}
+    ${p(`<span style="display:block;padding:12px 14px;border-left:3px solid #ea580c;background:#1c1c2e;border-radius:6px">${escapeHtml(opts.reason)}</span>`)}
+    ${p("Si crees que es un error o quieres contar tu versión, tienes derecho a réplica. Lo revisa una persona, no un robot:")}
+    ${cta(opts.appealUrl, "Dar mi versión")}
+    ${p('<span style="color:#9ca3af;font-size:13px">El enlace funciona durante 30 días. Respondemos en 48-72 horas.</span>')}`
+  );
+  await send({ to: to.email, subject: "Tu cuenta de GameMate está suspendida", html, type: "moderation", template: "ban" });
+}
+
+/** Transaccional: resultado de la réplica. */
+export async function sendAppealResultEmail(to: { email: string; name: string | null }, opts: { accepted: boolean; note?: string | null }) {
+  const html = layout(
+    `${h1(opts.accepted ? "Hemos levantado la suspensión" : "Hemos revisado tu réplica")}
+    ${p(`Hola, ${firstName(to.name)}. ${opts.accepted ? "Tras revisar tu caso, tu cuenta vuelve a estar activa. Gracias por explicarte." : "Tras revisar tu caso, la suspensión se mantiene."}`)}
+    ${opts.note ? p(`<span style="color:#9ca3af">Nota del equipo:</span><br>${escapeHtml(opts.note)}`) : ""}
+    ${opts.accepted ? cta(`${SITE_URL}/es/login`, "Entrar en GameMate") : ""}`
+  );
+  await send({ to: to.email, subject: opts.accepted ? "Tu cuenta de GameMate vuelve a estar activa" : "Respuesta a tu réplica en GameMate", html, type: "moderation", template: "appeal_result" });
+}
+
+/**
+ * Aviso por correo a los interesados (moderación de una party, mensaje del equipo, party completada…).
+ * kind "transactional": siempre (afecta a algo suyo). kind "social": respeta la baja de automáticos.
+ * Nunca a cuentas demo. Busca el correo en la base de datos: quien llama solo pasa ids.
+ */
+export async function sendNoticeEmails(
+  userIds: string[],
+  opts: { kind: "transactional" | "social"; subject: string; title: string; paragraphs: string[]; cta?: { href: string; label: string } }
+) {
+  const users = await prisma.user.findMany({
+    where: { id: { in: [...new Set(userIds)] }, banned: false, email: { not: { endsWith: DEMO_EMAIL_DOMAIN } }, ...(opts.kind === "social" ? { emailOptOut: false } : {}) },
+    select: { id: true, email: true, name: true },
+  });
+  await Promise.all(users.map((u) => {
+    const html = layout(
+      `${h1(escapeHtml(opts.title))}
+      ${p(`Hola, ${firstName(u.name)}.`)}
+      ${opts.paragraphs.map((t) => p(escapeHtml(t))).join("")}
+      ${opts.cta ? cta(`${SITE_URL}/es${opts.cta.href}`, opts.cta.label) : ""}`,
+      opts.kind === "social" ? u.id : undefined
+    );
+    return send({ to: u.email, subject: opts.subject, html, userId: opts.kind === "social" ? u.id : undefined, type: "moderation", template: "notice" }).catch(() => {});
+  }));
 }
 
 type Recipient = { id: string; email: string; name: string | null };

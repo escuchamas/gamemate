@@ -1,3 +1,4 @@
+import { guardPage } from "@/lib/staff";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/ui/avatar";
@@ -10,6 +11,7 @@ export default async function AdminUserDetailPage({
 }: {
   params: Promise<{ userId: string }>;
 }) {
+  const staff = await guardPage(["ban", "message"]);
   const { userId } = await params;
 
   const user = await prisma.user.findUnique({
@@ -49,7 +51,7 @@ export default async function AdminUserDetailPage({
         <Avatar image={user.image} name={user.name} size="lg" />
         <div>
           <h1 className="text-lg font-bold text-white">{user.name}</h1>
-          <p className="text-sm text-[var(--muted-foreground)]">@{user.username} · {user.email}</p>
+          <p className="text-sm text-[var(--muted-foreground)]">@{user.username}{staff.owner ? ` · ${user.email}` : ""}</p>
           <div className="flex gap-2 mt-1 flex-wrap">
             {user.banned && <span className="text-xs text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-500/20">Baneado{user.banReason ? `: ${user.banReason}` : ""}</span>}
             {user.emailVerified ? <span className="text-xs text-green-400">✓ Email verificado</span> : <span className="text-xs text-amber-400">✗ Sin verificar</span>}

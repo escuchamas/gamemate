@@ -2,18 +2,21 @@ import { prisma } from "@/lib/prisma";
 import { isOfficialHost } from "@/lib/admin";
 import { isValidSchedule } from "@/lib/schedule";
 
-// Experiencia calculada a partir de lo que ya hay en la base de datos (sin tablas nuevas):
-// partidas jugadas, parties llenas como anfitrión, eventos oficiales, valoraciones recibidas y badges.
+// Experiencia calculada a partir de lo que ya hay en la base de datos (sin tablas nuevas).
+// Regla principal: la experiencia llega cuando el líder cierra la party y se da por completada.
+// No cuenta: parties cerradas por moderación, parties de una sola persona ni las que duraron menos de
+// MIN_MINUTES desde que entraste (evita «farmear» abriendo y cerrando con cuentas falsas).
 
 const DEMO = "@gamemate-demo.fake";
 export const XP_RULES = {
-  played: 50, // party con al menos 2 personas
-  hostedFull: 30, // extra si eras el anfitrión y se llenó
+  played: 50, // party completada (cerrada por el líder) con al menos 2 personas
+  hostedFull: 30, // extra si eras el anfitrión, se llenó y la completasteis
   official: 40, // evento oficial (quedada semanal de GameMate)
-  perStar: 5, // cada estrella recibida en una valoración (1★ = 5, 5★ = 25)
+  perStar: 5, // cada estrella de las valoraciones buenas (3★ o más); las malas no restan, pero tampoco suman
   badge: 100, // badge verificado por la comunidad
   achievement: 50, // logro desbloqueado
 } as const;
+export const MIN_MINUTES = 15;
 
 // XP total necesaria para llegar a cada nivel (índice = nivel - 1); a partir del 10, +800 por nivel
 const TABLE = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200];
@@ -42,7 +45,7 @@ export const ACHIEVEMENTS: { id: AchievementId; name: string; desc: string }[] =
 export type XpInfo = {
   xp: number; level: number; tier: string;
   levelStart: number; nextLevel: number; pct: number;
-  stats: { played: number; hostedFull: number; official: number; ratings: number; avgRating: number; badges: number };
+  stats: { played: number; hostedFull: number; official: number; ratings: number; avgRating: number; goodStars: number; badges: number };
   achievements: AchievementId[];
 };
 
@@ -51,23 +54,26 @@ export async function getXp(ids: string[]): Promise<Map<string, XpInfo>> {
   const uniq = [...new Set(ids)].filter(Boolean);
   if (!uniq.length) return out;
 
-  const [memberships, ratings, badges, founders] = await Promise.all([
+  const [memberships, ratings, goodRatings, badges, founders] = await Promise.all([
     prisma.partyMember.findMany({
       where: { userId: { in: uniq } },
-      select: { userId: true, party: { select: { creatorId: true, maxPlayers: true, weeklyDay: true, weeklyTime: true, creator: { select: { email: true } }, _count: { select: { members: true } } } } },
+      select: { userId: true, joinedAt: true, party: { select: { creatorId: true, maxPlayers: true, status: true, closedAt: true, closedByStaff: true, weeklyDay: true, weeklyTime: true, creator: { select: { email: true } }, _count: { select: { members: true } } } } },
     }),
     prisma.rating.groupBy({ by: ["ratedId"], where: { ratedId: { in: uniq } }, _count: { _all: true }, _sum: { overallRating: true } }),
+    prisma.rating.groupBy({ by: ["ratedId"], where: { ratedId: { in: uniq }, overallRating: { gte: 3 } }, _sum: { overallRating: true } }),
     prisma.userBadge.groupBy({ by: ["userId"], where: { userId: { in: uniq } }, _count: { _all: true } }),
     prisma.user.findMany({ where: { email: { not: { endsWith: DEMO } } }, orderBy: { createdAt: "asc" }, take: 100, select: { id: true } }),
   ]);
   const founderSet = new Set(founders.map((f) => f.id));
   const rBy = new Map(ratings.map((r) => [r.ratedId, { n: r._count._all, sum: r._sum.overallRating ?? 0 }]));
   const bBy = new Map(badges.map((b) => [b.userId, b._count._all]));
+  const goodBy = new Map(goodRatings.map((r) => [r.ratedId, r._sum.overallRating ?? 0]));
 
   for (const id of uniq) {
     const mine = memberships.filter((m) => m.userId === id);
-    const played = mine.filter((m) => m.party._count.members >= 2).length;
-    const hostedFull = mine.filter((m) => m.party.creatorId === id && m.party._count.members >= m.party.maxPlayers && m.party._count.members >= 2).length;
+    const done = mine.filter((m) => completedFor(m.party, m.joinedAt));
+    const played = done.length;
+    const hostedFull = done.filter((m) => m.party.creatorId === id && m.party._count.members >= m.party.maxPlayers).length;
     const official = mine.filter((m) => m.party.creatorId !== id && isOfficialHost(m.party.creator.email) && isValidSchedule(m.party.weeklyDay, m.party.weeklyTime)).length;
     const r = rBy.get(id) ?? { n: 0, sum: 0 };
     const nBadges = bBy.get(id) ?? 0;
@@ -81,13 +87,13 @@ export async function getXp(ids: string[]): Promise<Map<string, XpInfo>> {
     if (founderSet.has(id)) achievements.push("FOUNDER");
 
     const xp = played * XP_RULES.played + hostedFull * XP_RULES.hostedFull + official * XP_RULES.official
-      + r.sum * XP_RULES.perStar + nBadges * XP_RULES.badge + achievements.length * XP_RULES.achievement;
+      + (goodBy.get(id) ?? 0) * XP_RULES.perStar + nBadges * XP_RULES.badge + achievements.length * XP_RULES.achievement;
     const level = levelFromXp(xp);
     const levelStart = xpForLevel(level), nextLevel = xpForLevel(level + 1);
     out.set(id, {
       xp, level, tier: tierName(level), levelStart, nextLevel,
       pct: Math.min(100, Math.round(((xp - levelStart) / (nextLevel - levelStart)) * 100)),
-      stats: { played, hostedFull, official, ratings: r.n, avgRating: avg, badges: nBadges },
+      stats: { played, hostedFull, official, ratings: r.n, avgRating: avg, goodStars: goodBy.get(id) ?? 0, badges: nBadges },
       achievements,
     });
   }
@@ -96,4 +102,14 @@ export async function getXp(ids: string[]): Promise<Map<string, XpInfo>> {
 
 export async function getXpFor(id: string): Promise<XpInfo> {
   return (await getXp([id])).get(id)!;
+}
+
+/** ¿Esta party cuenta como completada para este jugador? (cerrada por el líder, ≥2 personas, duró lo mínimo) */
+export function completedFor(
+  party: { status: string; closedAt: Date | null; closedByStaff: boolean; _count: { members: number } },
+  joinedAt: Date
+): boolean {
+  if (party.status !== "CLOSED" || party.closedByStaff || party._count.members < 2) return false;
+  // Parties cerradas antes de existir closedAt: cuentan
+  return !party.closedAt || party.closedAt.getTime() - joinedAt.getTime() >= MIN_MINUTES * 60_000;
 }

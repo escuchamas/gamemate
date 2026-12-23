@@ -7,7 +7,7 @@ import { signOutAction } from "@/actions/auth";
 import { Avatar } from "@/components/ui/avatar";
 import { LocaleSwitcher } from "./locale-switcher";
 import { useTranslations } from "next-intl";
-import { Gamepad2, Server, PlusCircle, History, Users, Bell, Lightbulb, Mail, Shield } from "lucide-react";
+import { Gamepad2, Server, PlusCircle, History, Users, Bell, Lightbulb, Mail, Shield, House, Heart, Sparkles } from "lucide-react";
 
 interface Props {
   isLoggedIn: boolean;
@@ -106,8 +106,11 @@ export function MobileMenu({
 
             {/* Nav links */}
             <nav className="flex flex-col gap-1 px-3 py-4 flex-1 overflow-y-auto">
+              {isLoggedIn && <NavLink href="/inicio" onClick={close}><House className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> Inicio</NavLink>}
               <NavLink href="/parties" onClick={close}><Gamepad2 className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> {t("parties")}</NavLink>
+              {isLoggedIn && <NavLink href="/descubrir" onClick={close}><Heart className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> Descubrir parties</NavLink>}
               <NavLink href="/servers" onClick={close}><Server className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> Servidores</NavLink>
+              <NavLink href="/juegos-fanmade" onClick={close}><Sparkles className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden /> Juegos fanmade</NavLink>
 
               {isLoggedIn && (
                 <>

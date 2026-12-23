@@ -149,6 +149,18 @@ export async function ratePlayerAction(
     return { error: "No puedes valorarte a ti mismo" };
   }
 
+  // Justicia: solo se valora a quien ha jugado contigo una party completada (cerrada por el líder,
+  // no por moderación). Así nadie puede hundir la reputación de otro desde fuera.
+  if (!parsed.data.partyId) return { error: "Las valoraciones van ligadas a una party" };
+  const shared = await prisma.party.findFirst({
+    where: {
+      id: parsed.data.partyId, status: "CLOSED", closedByStaff: false,
+      AND: [{ members: { some: { userId: session.user.id } } }, { members: { some: { userId: parsed.data.ratedId } } }],
+    },
+    select: { id: true },
+  });
+  if (!shared) return { error: "Podréis valoraros cuando el líder dé la party por completada" };
+
   const isNew = !(await prisma.rating.findUnique({
     where: {
       raterId_ratedId_partyId: {
@@ -197,14 +209,16 @@ export async function ratePlayerAction(
       },
     });
 
-    // Recalculate reputation from overallRating only
+    // Reputación con «colchón»: se parte de 3 valoraciones virtuales de 5★, así una sola mala
+    // valoración (o un troll) no hunde a nadie; con muchas valoraciones manda la media real.
     const allRatings = await tx.rating.findMany({
       where: { ratedId: parsed.data.ratedId },
       select: { overallRating: true },
     });
 
+    const PRIOR_N = 3, PRIOR_STARS = 5;
     const newAvg =
-      allRatings.reduce((sum, r) => sum + r.overallRating, 0) / allRatings.length;
+      (allRatings.reduce((sum, r) => sum + r.overallRating, 0) + PRIOR_N * PRIOR_STARS) / (allRatings.length + PRIOR_N);
 
     await tx.user.update({
       where: { id: parsed.data.ratedId },

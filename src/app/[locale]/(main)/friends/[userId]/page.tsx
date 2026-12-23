@@ -7,6 +7,7 @@ import { DirectChat } from "./direct-chat";
 import { markMessagesReadAction } from "@/actions/friends";
 import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
+import { getStaff } from "@/lib/staff";
 
 // Página privada o de acceso: fuera de Google
 export const metadata: Metadata = { title: "Mensajes", robots: NOINDEX };
@@ -37,7 +38,16 @@ export default async function DirectMessagePage({ params }: Props) {
   ]);
 
   if (!friend) notFound();
-  if (!friendship) redirect("/friends");
+  // Sin amistad: solo el equipo con permiso, o quien ha recibido un mensaje del equipo (para contestar)
+  let staffMode = false;
+  if (!friendship) {
+    const [staff, staffThread] = await Promise.all([
+      getStaff(),
+      prisma.directMessage.findFirst({ where: { senderId: userId, receiverId: session.user.id, fromStaff: true }, select: { id: true } }),
+    ]);
+    staffMode = !!staff?.perms.message;
+    if (!staffMode && !staffThread) redirect("/friends");
+  }
 
   // Mark messages as read
   await markMessagesReadAction(userId);
@@ -63,7 +73,8 @@ export default async function DirectMessagePage({ params }: Props) {
         <Avatar image={friend.image} name={friend.name} size="md" />
         <div>
           <p className="font-semibold text-white">{friend.name}</p>
-          <p className="text-xs text-[var(--muted-foreground)]">@{friend.username ?? "—"} · ⭐ {friend.reputation.toFixed(1)}</p>
+          <p className="text-xs text-[var(--muted-foreground)]">@{friend.username ?? "—"} · <span className="text-yellow-400" aria-hidden>★</span> {friend.reputation.toFixed(1)}</p>
+          {staffMode && !friendship && <p className="text-[11px] text-amber-300 mt-0.5">Escribes como moderador: el mensaje sale marcado y queda en el registro.</p>}
         </div>
       </div>
 
@@ -74,6 +85,7 @@ export default async function DirectMessagePage({ params }: Props) {
           id: m.id,
           senderId: m.senderId,
           content: m.content,
+          fromStaff: m.fromStaff,
           createdAt: m.createdAt.toISOString(),
         }))}
       />

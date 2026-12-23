@@ -1,3 +1,4 @@
+import { guardPage } from "@/lib/staff";
 import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/navigation";
 import { toggleFeaturedAction, deleteFeaturedAction } from "@/actions/featured";
@@ -7,6 +8,7 @@ import { FeaturedForm, type FeaturedDraft } from "./featured-form";
 const fmt = (d: Date) => d.toLocaleString("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default async function AdminFeaturedPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+  const staff = await guardPage("featured");
   const { edit } = await searchParams;
   const events = await prisma.featuredEvent.findMany({ orderBy: [{ active: "desc" }, { startsAt: "asc" }], take: 50 });
   const now = new Date();

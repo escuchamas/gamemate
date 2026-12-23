@@ -102,6 +102,9 @@ export async function InicioView({ me }: { me: string }) {
   const played = coMembers.filter((m) => !seen.has(m.user.id) && !!seen.add(m.user.id)).slice(0, 6);
   const friends = friendships.map((f) => (f.senderId === me ? f.receiver : f.sender));
 
+  // ─── Juegos fanmade aprobados (portal de la comunidad)
+  const fanGames = await prisma.fanGame.findMany({ where: { status: "APPROVED" }, orderBy: { approvedAt: "desc" }, take: 8, select: { slug: true, title: true, tagline: true, coverUrl: true } });
+
   // ─── Juegos recientes: los de tus parties y los de tu perfil (IGDB)
   const gseen = new Set<string>();
   const partyGames = myMemberships.filter((m) => m.party.game !== "OTHER" && !gseen.has(m.party.game) && !!gseen.add(m.party.game))
@@ -203,6 +206,30 @@ export async function InicioView({ me }: { me: string }) {
           </ul>
         )}
       </section>
+
+      {fanGames.length > 0 && (
+        <section aria-labelledby="ini-fan">
+          <div className="flex items-baseline justify-between mb-3">
+            <h2 id="ini-fan" className="ini-h2 !mb-0">Juegos de la comunidad</h2>
+            <Link href="/juegos-fanmade" className="text-sm text-[var(--muted-foreground)] hover:text-white inline-flex items-center gap-1">Ver todos <ChevronRight className="w-4 h-4" aria-hidden /></Link>
+          </div>
+          <ul className="ini-games">
+            {fanGames.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/juegos-fanmade/${g.slug}`} className="ini-game ini-game--wide" title={g.tagline}>
+                  <img src={g.coverUrl} alt="" loading="lazy" />
+                  <span className="ini-game-name">{g.title}</span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/publicar-juego" className="ini-game ini-game--wide ini-game--add">
+                <span>¿Haces juegos?<br /><strong>Publica el tuyo gratis</strong></span>
+              </Link>
+            </li>
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

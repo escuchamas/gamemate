@@ -459,7 +459,7 @@ export default async function PartyPage({ params }: PartyPageProps) {
                     {member.role === "LEADER" && (
                       <Badge variant="warning">Líder</Badge>
                     )}
-                    {isMember && session && member.user.id !== session.user.id && (
+                    {isMember && session && member.user.id !== session.user.id && party.status === "CLOSED" && !party.closedByStaff && (
                       <RatePlayerButton
                         ratedId={member.user.id}
                         ratedName={member.user.name ?? "este jugador"}

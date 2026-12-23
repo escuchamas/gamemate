@@ -8,6 +8,7 @@ interface Message {
   senderId: string;
   content: string;
   createdAt: string;
+  fromStaff?: boolean;
 }
 
 interface Props {
@@ -86,6 +87,7 @@ export function DirectChat({ friendId, currentUserId, initialMessages }: Props) 
                     : "bg-[var(--muted)] text-[var(--foreground)] rounded-bl-sm"
                 }`}
               >
+                {msg.fromStaff && <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-0.5">Moderador</span>}
                 {msg.content}
               </div>
             </div>

@@ -170,7 +170,7 @@
     "chatDisconnected": "Disconnected",
     "modded": "Mods",
     "confirmLeave": "Are you sure you want to leave the party?",
-    "confirmClose": "Close the party? Members won't be able to join anymore."
+    "confirmClose": "Mark the party as completed? It closes, every member gets their XP and you can rate each other if you want. Only close it once you've actually played."
   },
   "profile": {
     "title": "Your profile",

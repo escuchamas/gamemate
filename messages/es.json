@@ -170,7 +170,7 @@
     "chatDisconnected": "Desconectado",
     "modded": "Mods",
     "confirmLeave": "¿Seguro que quieres abandonar la party?",
-    "confirmClose": "¿Cerrar la party? Los miembros ya no podrán unirse."
+    "confirmClose": "¿Dais la party por completada? Se cierra, cada miembro recibe su experiencia y podréis valoraros si os apetece. Ciérrala solo cuando hayáis jugado de verdad."
   },
   "profile": {
     "title": "Tu perfil",

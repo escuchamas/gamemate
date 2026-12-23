@@ -8,10 +8,10 @@ export function LevelCard({ info, own = true }: { info: XpInfo; own?: boolean })
   const toNext = info.nextLevel - info.xp;
   const s = info.stats;
   const rows = [
-    { Icon: Swords, label: "Partidas jugadas", v: s.played, xp: s.played * XP_RULES.played },
+    { Icon: Swords, label: "Parties completadas", v: s.played, xp: s.played * XP_RULES.played },
     { Icon: Crown, label: "Parties llenas como anfitrión", v: s.hostedFull, xp: s.hostedFull * XP_RULES.hostedFull },
     { Icon: CalendarCheck, label: "Eventos oficiales", v: s.official, xp: s.official * XP_RULES.official },
-    { Icon: Star, label: "Valoraciones recibidas", v: s.ratings, xp: Math.round(s.avgRating * s.ratings) * XP_RULES.perStar },
+    { Icon: Star, label: "Valoraciones recibidas", v: s.ratings, xp: s.goodStars * XP_RULES.perStar },
     { Icon: Award, label: "Badges de la comunidad", v: s.badges, xp: s.badges * XP_RULES.badge },
   ];
   return (
@@ -45,7 +45,7 @@ export function LevelCard({ info, own = true }: { info: XpInfo; own?: boolean })
               <span className="text-white tabular-nums">+{info.achievements.length * XP_RULES.achievement}</span>
             </li>
           </ul>
-          <p className="mt-2 text-[11px] text-[var(--muted-foreground)]">Partida = party con al menos 2 personas (+{XP_RULES.played}). Cada estrella que te dan suma +{XP_RULES.perStar}.</p>
+          <p className="mt-2 text-[11px] text-[var(--muted-foreground)]">Cuenta cuando el líder da la party por completada (+{XP_RULES.played}). Cada estrella de las valoraciones de 3★ o más suma +{XP_RULES.perStar}; las malas no restan. <a href="/es/guias/niveles-experiencia-y-reputacion" className="underline hover:text-white">Cómo funciona</a></p>
         </details>
       )}
 

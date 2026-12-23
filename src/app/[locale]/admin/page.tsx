@@ -1,3 +1,4 @@
+import { guardPage } from "@/lib/staff";
 import { prisma } from "@/lib/prisma";
 import { markContactReadAction, deleteContactAction } from "@/actions/admin";
 
@@ -9,6 +10,7 @@ const CATEGORY_LABEL: Record<string, string> = {
 };
 
 export default async function AdminMessagesPage() {
+  const staff = await guardPage("owner");
   const messages = await prisma.contactMessage.findMany({
     orderBy: { createdAt: "desc" },
     take: 100,
