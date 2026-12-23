@@ -35,6 +35,7 @@ export default async function NotificationsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-white">Notificaciones</h1>
+          <Link href="/profile?tab=correos" className="text-xs text-[var(--muted-foreground)] hover:text-white">Elegir qué me llega al correo</Link>
           {unread.length > 0 && (
             <p className="text-sm text-[var(--muted-foreground)]">{unread.length} sin leer</p>
           )}

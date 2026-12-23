@@ -78,7 +78,9 @@ import { KickVotePanel } from "./kick-vote-panel";
 import { resolveExpiredKickProposalsAction } from "@/actions/party";
 import { RatePlayerButton } from "./rate-player-button";
 import { AttendancePanel } from "./attendance-panel";
-import { XP_RULES } from "@/lib/xp";
+import { VerifyButton } from "@/components/party/verify-button";
+import { VERIFY_DAYS } from "@/lib/xp";
+import { XP_RULES, verificationOf } from "@/lib/xp";
 import { getStaff } from "@/lib/staff";
 import { recentSessionDates } from "@/lib/schedule";
 import type { PartyStatus } from "@/generated/prisma/client";
@@ -160,6 +162,11 @@ export default async function PartyPage({ params }: PartyPageProps) {
   const isMember = session
     ? party.members.some((m) => m.userId === session.user.id)
     : false;
+  // Confirmación de party cerrada (la experiencia llega si confirma la mitad del grupo, y solo a quien confirma)
+  const myMembership = session ? party.members.find((m) => m.userId === session.user.id) : undefined;
+  const verif = verificationOf(party);
+  const verifyOpen = party.status === "CLOSED" && !party.closedByStaff && !!party.closedAt && Date.now() - party.closedAt.getTime() < VERIFY_DAYS * 86_400_000;
+  const iVerified = !!myMembership?.verifiedAt || !party.closedAt;
 
   // Ratings already given by the current user in this party
   const myRatings = session && isMember
@@ -256,6 +263,18 @@ export default async function PartyPage({ params }: PartyPageProps) {
           })()}
 
           {attendance && <AttendancePanel partyId={party.id} {...attendance} />}
+
+          {myMembership && party.status === "CLOSED" && !party.closedByStaff && party.closedAt && (
+            <div className={`mb-4 rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 ${verif.reached ? "border-green-500/30 bg-green-500/5" : "border-orange-500/30 bg-orange-500/5"}`}>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-white">{verif.reached ? "Party completada" : "¿Jugasteis de verdad?"}</p>
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  {verif.verified} de {verif.total} han confirmado{verif.reached ? "" : ` · hacen falta ${verif.needed}`}. La experiencia es solo para quien confirma, una party al día como mucho.
+                </p>
+              </div>
+              {!myMembership.verifiedAt && verifyOpen ? <VerifyButton partyId={party.id} /> : myMembership.verifiedAt ? <span className="text-xs text-green-300">✓ Confirmaste</span> : <span className="text-xs text-[var(--muted-foreground)]">Plazo terminado</span>}
+            </div>
+          )}
 
           {party.description && (
             <p className="text-sm text-[var(--muted-foreground)] mb-4">
@@ -474,7 +493,7 @@ export default async function PartyPage({ params }: PartyPageProps) {
                     {member.role === "LEADER" && (
                       <Badge variant="warning">Líder</Badge>
                     )}
-                    {isMember && session && member.user.id !== session.user.id && party.status === "CLOSED" && !party.closedByStaff && (
+                    {isMember && session && member.user.id !== session.user.id && party.status === "CLOSED" && !party.closedByStaff && iVerified && (
                       <RatePlayerButton
                         ratedId={member.user.id}
                         ratedName={member.user.name ?? "este jugador"}

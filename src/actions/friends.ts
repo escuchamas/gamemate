@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { createNotification } from "@/lib/notifications";
-import { sendNoticeEmails } from "@/lib/emails";
+import { sendNoticeEmails, sendDmEmail } from "@/lib/emails";
 
 type ActionResult = { error?: string; success?: string };
 
@@ -144,6 +144,12 @@ export async function sendDirectMessageAction(receiverId: string, content: strin
   await prisma.directMessage.create({
     data: { senderId: session.user.id, receiverId, content: content.trim(), fromStaff },
   });
+
+  // Aviso por correo: como mucho uno cada 24 h por persona (los del equipo llevan su propio correo)
+  if (!fromStaff) {
+    const sender = await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, username: true } });
+    await sendDmEmail(receiverId, sender?.name ?? sender?.username ?? "Alguien", session.user.id).catch(() => {});
+  }
 
   return { success: "ok" };
 }
