@@ -3,7 +3,6 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import Image from "next/image";
 import {
-  GAME_ICONS,
   GAME_LABELS,
   SKILL_LABELS,
   PARTY_STATUS_LABELS,
@@ -13,6 +12,7 @@ import {
   LOL_RANK_LABELS, POKEMON_MODE_LABELS } from "@/lib/constants";
 import { formatRelativeTime } from "@/lib/utils";
 import type { Game, SkillLevel, PartyStatus } from "@/generated/prisma/client";
+import { GameIcon } from "@/components/game-icon";
 
 const GAME_COVERS: Partial<Record<Game, string>> = {
   MINECRAFT: "/games/biome-minecraft.webp",
@@ -107,7 +107,7 @@ export function PartyCard({
         ) : (
           <div className="px-4 pt-4 flex items-start justify-between gap-2 mb-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xl flex-shrink-0">{GAME_ICONS[game]}</span>
+              <GameIcon game={game} size="sm" />
               <h3 className="font-semibold text-sm text-white truncate group-hover:text-orange-300 transition-colors">
                 {name}
               </h3>

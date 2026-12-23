@@ -2,6 +2,9 @@
 
 import { useState, useRef } from "react";
 import { MediaPicker } from "@/components/party/media-picker";
+import { GameIcon } from "@/components/game-icon";
+import { FeatureIcon } from "@/components/ui/feature-icon";
+import { Sparkles, Clapperboard } from "lucide-react";
 import type { MediaKind, MediaResult } from "@/lib/media";
 import { createPartyWizardAction } from "@/actions/party";
 import {
@@ -200,7 +203,7 @@ export function CreatePartyWizard() {
                       : "bg-[var(--card)] border-[var(--card-border)] hover:border-orange-500/40 text-white"
                   }`}
                 >
-                  <span className="text-3xl">{g.emoji}</span>
+                  <GameIcon game={g.value} size="lg" />
                   <div>
                     <p className="font-semibold">{g.label}</p>
                     <p className="text-xs text-[var(--muted-foreground)]">{g.desc}</p>
@@ -300,7 +303,7 @@ export function CreatePartyWizard() {
               <p className="text-sm text-[var(--muted-foreground)] mt-1">Después lo buscas por su nombre.</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {([["ANIME", "🍥", "Anime"], ["SERIES", "🎬", "Serie"]] as const).map(([value, emoji, label]) => (
+              {([["ANIME", Sparkles, "Anime"], ["SERIES", Clapperboard, "Serie"]] as const).map(([value, Icon, label]) => (
                 <button
                   key={value}
                   type="button"
@@ -311,7 +314,7 @@ export function CreatePartyWizard() {
                       : "bg-[var(--card)] border-[var(--card-border)] hover:border-orange-500/40 text-white"
                   }`}
                 >
-                  <span className="text-3xl">{emoji}</span>
+                  <FeatureIcon icon={Icon} tone={value === "ANIME" ? "orange" : "mint"} />
                   <span className="font-semibold">{label}</span>
                 </button>
               ))}
@@ -713,7 +716,11 @@ export function CreatePartyWizard() {
             </div>
             <div className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5 flex flex-col gap-3 text-sm">
               <div className="flex items-center gap-2">
-                <span className="text-2xl">{GAME_OPTIONS.find((g) => g.value === data.game)?.emoji}</span>
+                {data.game === "WATCH" && data.media?.posterUrl ? (
+                  <img src={data.media.posterUrl} alt="" className="w-10 h-14 rounded-md object-cover border border-[var(--card-border)]" />
+                ) : (
+                  data.game && <GameIcon game={data.game} size="md" />
+                )}
                 <div>
                   <span className="font-bold text-white text-lg">{data.name}</span>
                   {data.game === "OTHER" && data.gameLabel && (

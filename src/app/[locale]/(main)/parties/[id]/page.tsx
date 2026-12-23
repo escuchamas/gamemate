@@ -54,7 +54,6 @@ export async function generateMetadata({
 }
 import { Badge } from "@/components/ui/badge";
 import {
-  GAME_ICONS,
   GAME_LABELS,
   SKILL_LABELS,
   PARTY_STATUS_LABELS,
@@ -74,6 +73,7 @@ import { KickVotePanel } from "./kick-vote-panel";
 import { resolveExpiredKickProposalsAction } from "@/actions/party";
 import { RatePlayerButton } from "./rate-player-button";
 import type { PartyStatus } from "@/generated/prisma/client";
+import { GameIcon } from "@/components/game-icon";
 
 interface PartyPageProps {
   params: Promise<{ id: string; locale: string }>;
@@ -180,7 +180,7 @@ export default async function PartyPage({ params }: PartyPageProps) {
               {party.media?.posterUrl ? (
                 <img src={party.media.posterUrl} alt={`Portada de ${party.media.title}`} width={64} height={96} className="w-16 h-24 rounded-lg object-cover border border-[var(--card-border)] flex-shrink-0" />
               ) : (
-                <span className="text-3xl">{GAME_ICONS[party.game]}</span>
+                <GameIcon game={party.game} size="lg" />
               )}
               <div>
                 <h1 className="text-xl font-bold text-white">{party.name}</h1>

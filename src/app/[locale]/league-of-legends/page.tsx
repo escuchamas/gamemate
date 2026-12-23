@@ -8,6 +8,8 @@ import { JsonLd, faqJsonLd } from "@/components/json-ld";
 import { GameGuide, GUIDES } from "@/components/game-guide";
 import { localeAlternates } from "@/lib/seo";
 import { GameHero } from "@/components/game-hero";
+import { FeatureIcon } from "@/components/ui/feature-icon";
+import { ShieldCheck, Swords, Trophy } from "lucide-react";
 
 export const metadata: Metadata = {
   alternates: localeAlternates("es", "/league-of-legends", { esOnly: true }),
@@ -123,12 +125,12 @@ export default async function LeagueOfLegendsPage({ params }: { params: Promise<
           <h2 className="text-xl font-bold text-white mb-4">¿Por qué usar GameMate para LoL?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { emoji: "🛡️", title: "Sin toxic", desc: "El sistema de reputación penaliza el comportamiento tóxico. La comunidad se autorregula." },
-              { emoji: "⚔️", title: "Filtro por rol y rango", desc: "Busca exactamente el rol que necesitas dentro de tu rango. Sin perder el tiempo." },
-              { emoji: "🏆", title: "Clash y torneos", desc: "Encuentra los 5 para Clash o forma equipo para ligas amateur." },
+              { icon: ShieldCheck, tone: "orange" as const, title: "Sin toxic", desc: "El sistema de reputación penaliza el comportamiento tóxico. La comunidad se autorregula." },
+              { icon: Swords, tone: "mint" as const, title: "Filtro por rol y rango", desc: "Busca exactamente el rol que necesitas dentro de tu rango. Sin perder el tiempo." },
+              { icon: Trophy, tone: "orange" as const, title: "Clash y torneos", desc: "Encuentra los 5 para Clash o forma equipo para ligas amateur." },
             ].map((item) => (
               <div key={item.title} className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">
-                <div className="text-2xl mb-2">{item.emoji}</div>
+                <div className="mb-3"><FeatureIcon icon={item.icon} tone={item.tone} /></div>
                 <h3 className="font-semibold text-white text-sm mb-1">{item.title}</h3>
                 <p className="text-xs text-[var(--muted-foreground)]">{item.desc}</p>
               </div>

@@ -3,10 +3,11 @@ import { auth } from "@/lib/auth";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { GAME_LABELS, GAME_ICONS } from "@/lib/constants";
+import { GAME_LABELS } from "@/lib/constants";
 import type { Metadata } from "next";
 import { localeAlternates } from "@/lib/seo";
 import type { Game } from "@/generated/prisma/client";
+import { GameIcon } from "@/components/game-icon";
 
 export const metadata: Metadata = {
   title: "Servidores de Minecraft y Zomboid en español",
@@ -151,7 +152,7 @@ export default async function ServersPage({ searchParams }: Props) {
                   ) : (
                     <div className="px-4 pt-4 flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-xl flex-shrink-0">{GAME_ICONS[s.game as Game]}</span>
+                        <GameIcon game={s.game} size="sm" />
                         <h3 className="font-semibold text-sm text-white truncate group-hover:text-orange-300 transition-colors">
                           {s.name}
                         </h3>

@@ -4,11 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
-import { GAME_ICONS, GAME_LABELS, SKILL_LABELS } from "@/lib/constants";
+import { GAME_LABELS, SKILL_LABELS } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
 import { sendFriendRequestAction } from "@/actions/friends";
 import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
+import { GameIcon } from "@/components/game-icon";
 
 // Página privada o de acceso: fuera de Google
 export const metadata: Metadata = { title: "Historial", robots: NOINDEX };
@@ -75,7 +76,7 @@ export default async function HistoryPage() {
               <div key={party.id} className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">{GAME_ICONS[party.game]}</span>
+                    <GameIcon game={party.game} size="sm" />
                     <div>
                       <Link href={`/parties/${party.id}`} className="font-semibold text-white hover:text-orange-400 transition-colors">
                         {party.name}
