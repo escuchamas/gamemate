@@ -10,6 +10,8 @@ import { getTranslations } from "next-intl/server";
 import type { Game, SkillLevel } from "@/generated/prisma/client";
 import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
+import { ProfileCompletion } from "@/components/profile/profile-completion";
+import { getCompletionSteps } from "@/lib/profile-completion";
 
 export const metadata: Metadata = {
   // Requiere sesión: para Google es una redirección al login, así que no se indexa.
@@ -95,8 +97,11 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
     parties = [...realParties, ...demoParties.slice(0, demoSlots)];
   }
 
+  const completion = await getCompletionSteps(session.user.id);
+
   return (
     <div className="flex flex-col gap-6">
+      <ProfileCompletion steps={completion} />
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-white">{t("title")}</h1>

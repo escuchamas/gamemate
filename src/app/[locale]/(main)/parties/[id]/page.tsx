@@ -62,6 +62,9 @@ import {
 } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
+import { PlayStyleChips } from "@/components/profile/play-style-chips";
+import { Link } from "@/i18n/navigation";
+import { igdbCover } from "@/lib/catalog";
 import { getTranslations } from "next-intl/server";
 import { JoinLeaveButtons } from "./join-leave-buttons";
 import { ShareButton } from "./share-button";
@@ -104,7 +107,11 @@ export default async function PartyPage({ params }: PartyPageProps) {
       members: {
         include: {
           user: {
-            select: { id: true, name: true, username: true, reputation: true, image: true },
+            select: {
+              id: true, name: true, username: true, reputation: true, image: true,
+              gamerProfile: { select: { voicePref: true, goal: true, overallLevel: true } },
+              userGames: { take: 4, orderBy: { createdAt: "asc" }, select: { game: { select: { id: true, name: true, coverImageId: true } } } },
+            },
           },
         },
         orderBy: { joinedAt: "asc" },
@@ -390,13 +397,25 @@ export default async function PartyPage({ params }: PartyPageProps) {
                 <div className="flex items-center gap-3">
                   <Avatar image={member.user.image} name={member.user.name} size="md" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white truncate">
+                    <Link href={`/players/${member.user.id}`} className="block text-sm font-medium text-white truncate hover:text-orange-300 transition-colors">
                       {member.user.name}
-                    </p>
+                    </Link>
                     <p className="text-xs text-[var(--muted-foreground)]">
                       @{member.user.username ?? "—"} · ⭐{" "}
                       {member.user.reputation.toFixed(1)}
                     </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <PlayStyleChips size="sm" voicePref={member.user.gamerProfile?.voicePref} goal={member.user.gamerProfile?.goal} overallLevel={member.user.gamerProfile?.overallLevel} />
+                      {member.user.userGames.length > 0 && (
+                        <ul className="flex -space-x-1.5" aria-label="Sus juegos">
+                          {member.user.userGames.map(({ game }) => igdbCover(game.coverImageId, "cover_small") && (
+                            <li key={game.id}>
+                              <img src={igdbCover(game.coverImageId, "cover_small")!} alt={game.name} title={game.name} loading="lazy" className="w-5 h-7 rounded-sm object-cover ring-2 ring-[var(--card)]" />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     {member.role === "LEADER" && (

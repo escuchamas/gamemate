@@ -20,7 +20,7 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-2 sm:p-4 flex justify-center">
+    <div className="cookie-banner fixed bottom-0 left-0 right-0 z-[60] p-2 sm:p-4 flex justify-center">
       <div className="max-w-2xl w-full bg-[var(--card)] border border-[var(--card-border)] rounded-xl shadow-xl px-4 py-3 flex flex-row items-center gap-3">
         <p className="text-xs sm:text-sm text-[var(--muted-foreground)] flex-1">
           Solo usamos cookies necesarias para tu sesión. Nada de seguimiento ni publicidad.{" "}

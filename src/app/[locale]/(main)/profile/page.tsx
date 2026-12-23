@@ -19,6 +19,7 @@ import { NOINDEX } from "@/lib/seo";
 import { MyGames } from "@/components/profile/my-games";
 import { PlayPreferences } from "@/components/profile/play-preferences";
 import { ProfileCompletion } from "@/components/profile/profile-completion";
+import { getCompletionSteps } from "@/lib/profile-completion";
 
 // Página privada o de acceso: fuera de Google
 export const metadata: Metadata = { title: "Mi perfil", robots: NOINDEX };
@@ -77,12 +78,7 @@ export default async function ProfilePage({
   const defaultTab = gameParam ? "games" : "profile";
   const gp = u.gamerProfile;
   const myGames = u.userGames.map((ug) => ug.game);
-  const steps = [
-    { label: "Verifica tu email", done: !!u.emailVerified, href: "/verify-email" },
-    { label: "Añade una foto", done: !!u.image, href: "/profile#perfil" },
-    { label: "Elige tus juegos", done: myGames.length > 0, href: "/profile#mis-juegos" },
-    { label: "Di cómo juegas", done: !!(gp?.voicePref && gp?.goal && gp?.overallLevel), href: "/profile#como-juegas" },
-  ];
+  const steps = await getCompletionSteps(u.id);
 
   return (
     <div className="max-w-3xl mx-auto flex flex-col gap-6">
