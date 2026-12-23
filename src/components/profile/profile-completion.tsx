@@ -1,12 +1,13 @@
 import { Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { ProfileCompleteToast } from "./profile-complete-toast";
 
 export type CompletionStep = { label: string; done: boolean; href?: string };
 
 // Barra «Completa tu perfil 2/4 · Siguiente: …». Desaparece al completar todo.
 export function ProfileCompletion({ steps }: { steps: CompletionStep[] }) {
   const done = steps.filter((s) => s.done).length;
-  if (done === steps.length) return null;
+  if (steps.length && done === steps.length) return <ProfileCompleteToast total={steps.length} />;
   const next = steps.find((s) => !s.done)!;
   const pct = Math.round((done / steps.length) * 100);
 
