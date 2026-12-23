@@ -9,6 +9,8 @@ import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { createNotification } from "@/lib/notifications";
 import { Resend } from "resend";
+import { sendJoinRequestEmail, DEMO_EMAIL_DOMAIN } from "@/lib/emails";
+import { isValidSchedule, WEEKDAYS } from "@/lib/schedule";
 
 type ActionResult = { error?: string; success?: string; partyId?: string };
 
@@ -54,6 +56,8 @@ export async function createPartyAction(
     mediaSource: (formData.get("mediaSource") as string) || undefined,
     mediaExternalId: (formData.get("mediaExternalId") as string) || undefined,
     watchPace: (formData.get("watchPace") as string) || undefined,
+    weeklyDay: formData.get("weeklyDay") ? Number(formData.get("weeklyDay")) : undefined,
+    weeklyTime: (formData.get("weeklyTime") as string) || undefined,
     minAge: formData.get("minAge") ? Number(formData.get("minAge")) : undefined,
     maxAge: formData.get("maxAge") ? Number(formData.get("maxAge")) : undefined,
     selectedRules: selectedRulesRaw ? JSON.parse(selectedRulesRaw as string) : [],
@@ -117,6 +121,9 @@ export async function createPartyAction(
       pokemonMode: data.game === "POKEMON" ? data.pokemonMode ?? null : null,
       mediaId,
       watchPace: data.game === "WATCH" ? data.watchPace ?? null : null,
+      // Las dos o ninguna
+      weeklyDay: data.weeklyDay !== undefined && data.weeklyTime ? data.weeklyDay : null,
+      weeklyTime: data.weeklyDay !== undefined && data.weeklyTime ? data.weeklyTime : null,
       minAge: (raw as any).minAge ?? null,
       maxAge: (raw as any).maxAge ?? null,
       creatorId: session.user.id,
@@ -245,6 +252,20 @@ export async function requestJoinPartyAction(
       body: `${requester?.name ?? "Alguien"} quiere unirse a "${party.name}"`,
       link: `/parties/${partyId}`,
     });
+  }
+
+  // Email a los miembros: si no se enteran, la solicitud se queda sin responder
+  try {
+    const recipients = await prisma.user.findMany({
+      where: { id: { in: party.members.map((m) => m.userId) }, emailVerified: { not: null }, banned: false, NOT: { email: { endsWith: DEMO_EMAIL_DOMAIN } } },
+      select: { id: true, email: true, name: true },
+    });
+    const weekly = isValidSchedule(party.weeklyDay, party.weeklyTime) ? `cada ${WEEKDAYS[party.weeklyDay].toLowerCase()} a las ${party.weeklyTime}` : null;
+    await Promise.allSettled(recipients.map((r) =>
+      sendJoinRequestEmail(r, { requesterName: requester?.name ?? null, partyId, partyName: party.name, message, weekly })
+    ));
+  } catch (e) {
+    console.error("join request email", e);
   }
 
   updateTag(`party-${partyId}`);

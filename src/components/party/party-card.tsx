@@ -13,6 +13,8 @@ import {
 import { formatRelativeTime } from "@/lib/utils";
 import type { Game, SkillLevel, PartyStatus } from "@/generated/prisma/client";
 import { GameIcon } from "@/components/game-icon";
+import { CalendarClock, BadgeCheck } from "lucide-react";
+import { isValidSchedule, relativeSession, WEEKDAYS } from "@/lib/schedule";
 
 const GAME_COVERS: Partial<Record<Game, string>> = {
   MINECRAFT: "/games/biome-minecraft.webp",
@@ -40,6 +42,9 @@ interface PartyCardProps {
   pokemonMode?: string | null;
   media?: { title: string; posterUrl: string | null } | null;
   creatorName: string | null;
+  weeklyDay?: number | null;
+  weeklyTime?: string | null;
+  official?: boolean;
   creatorImage?: string | null;
   createdAt: Date;
 }
@@ -71,6 +76,9 @@ export function PartyCard({
   pokemonMode,
   media,
   creatorName,
+  weeklyDay,
+  weeklyTime,
+  official,
   creatorImage,
   createdAt,
 }: PartyCardProps) {
@@ -79,7 +87,7 @@ export function PartyCard({
 
   return (
     <Link href={`/parties/${id}`} className="block group">
-      <div className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] overflow-hidden hover:border-orange-500/50 transition-all hover:shadow-lg hover:shadow-orange-500/5">
+      <div className={`rounded-xl bg-[var(--card)] border overflow-hidden hover:border-orange-500/50 transition-all hover:shadow-lg hover:shadow-orange-500/5 ${official ? "party-official" : "border-[var(--card-border)]"}`}>
 
         {/* Cover image / header */}
         {cover ? (
@@ -94,6 +102,7 @@ export function PartyCard({
             />
             {/* Gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+            {official && <span className="party-official-tag"><BadgeCheck className="w-3.5 h-3.5" aria-hidden /> Evento oficial</span>}
             {/* Name + badge on image */}
             <div className="absolute bottom-0 left-0 right-0 px-4 py-3 flex items-end justify-between gap-2">
               <h3 className="font-semibold text-sm text-white truncate group-hover:text-orange-300 transition-colors leading-tight">
@@ -143,6 +152,14 @@ export function PartyCard({
             )}
             {modded && <Badge variant="accent">Mods</Badge>}
           </div>
+
+          {isValidSchedule(weeklyDay, weeklyTime) && (
+            <div className={`party-sched ${official ? "party-sched--official" : ""}`}>
+              <CalendarClock className="w-4 h-4 flex-shrink-0" aria-hidden />
+              <span className="font-semibold">Cada {WEEKDAYS[weeklyDay].toLowerCase()} · {weeklyTime}</span>
+              <span className="party-sched-when">{relativeSession(weeklyDay, weeklyTime!)}</span>
+            </div>
+          )}
 
           {/* Footer: creador y antigüedad a la izquierda, plazas a la derecha */}
           <div className="flex items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">

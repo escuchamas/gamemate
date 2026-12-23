@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
 import { GAME_LABELS, SKILL_LABELS } from "@/lib/constants";
 import { SwipeDeck, type DeckParty } from "./swipe-deck";
+import { isOfficialHost } from "@/lib/admin";
+import { isValidSchedule, relativeSession, WEEKDAYS } from "@/lib/schedule";
 
 export const metadata: Metadata = { title: "Descubrir parties", robots: NOINDEX };
 
@@ -38,7 +40,8 @@ export default async function DescubrirPage() {
       take: 60,
       select: {
         id: true, name: true, description: true, game: true, gameLabel: true, pokemonGame: true,
-        skillLevel: true, maxPlayers: true, createdAt: true,
+        skillLevel: true, maxPlayers: true, createdAt: true, weeklyDay: true, weeklyTime: true,
+        creator: { select: { email: true } },
         media: { select: { title: true, posterUrl: true } },
         members: {
           orderBy: { joinedAt: "asc" }, take: 6,
@@ -56,6 +59,10 @@ export default async function DescubrirPage() {
     .map((p) => {
       const reasons: string[] = [];
       let score = 0;
+      const weekly = isValidSchedule(p.weeklyDay, p.weeklyTime);
+      const official = weekly && isOfficialHost(p.creator.email);
+      if (official) { score += 1000; reasons.push("Evento oficial"); }
+      if (weekly) { score += 30; reasons.push(`Cada ${WEEKDAYS[p.weeklyDay!].toLowerCase()} ${p.weeklyTime} · ${relativeSession(p.weeklyDay!, p.weeklyTime!)}`); }
       if (skillOf.has(p.game)) {
         score += 100; reasons.push(`Juegas a ${GAME_LABELS[p.game]}`);
         const d = Math.abs((skillOf.get(p.game) ?? 0) - SKILL_ORDER.indexOf(p.skillLevel));

@@ -7,6 +7,7 @@ import { FeatureIcon } from "@/components/ui/feature-icon";
 import { Sparkles, Clapperboard } from "lucide-react";
 import type { MediaKind, MediaResult } from "@/lib/media";
 import { createPartyWizardAction } from "@/actions/party";
+import { WEEKDAYS, WEEKDAY_ORDER } from "@/lib/schedule";
 import {
   SKILL_CRITERIA,
   POPULAR_MODPACKS,
@@ -32,6 +33,8 @@ interface WizardData {
   mediaKind: MediaKind;
   media: MediaResult | null;
   watchPace: string;
+  weeklyDay: number | null;
+  weeklyTime: string;
   name: string;
   description: string;
   skillLevel: SkillLevel | "";
@@ -76,20 +79,20 @@ type Category = "" | "PLAY" | "WATCH";
 
 function buildSteps(category: Category, game: Game | ""): string[] {
   if (!category) return ["category"];
-  if (category === "WATCH") return ["category", "watch_kind", "watch_search", "watch_pace", "name", "description", "skill", "players", "language", "rules", "summary"];
+  if (category === "WATCH") return ["category", "watch_kind", "watch_search", "watch_pace", "name", "description", "skill", "players", "schedule", "language", "rules", "summary"];
   const rest: Partial<Record<Game, string[]>> = {
-    MINECRAFT: ["name", "description", "mc_version", "skill", "players", "language", "mods", "rules", "summary"],
-    PROJECT_ZOMBOID: ["name", "description", "skill", "players", "language", "mods", "rules", "summary"],
-    LEAGUE_OF_LEGENDS: ["name", "description", "lol_roles", "lol_ranks", "skill", "players", "language", "rules", "summary"],
-    POKEMON: ["pkm_mode", "pkm_game", "name", "description", "skill", "players", "language", "rules", "summary"],
-    OTHER: ["game_label", "name", "description", "skill", "players", "language", "rules", "summary"],
+    MINECRAFT: ["name", "description", "mc_version", "skill", "players", "schedule", "language", "mods", "rules", "summary"],
+    PROJECT_ZOMBOID: ["name", "description", "skill", "players", "schedule", "language", "mods", "rules", "summary"],
+    LEAGUE_OF_LEGENDS: ["name", "description", "lol_roles", "lol_ranks", "skill", "players", "schedule", "language", "rules", "summary"],
+    POKEMON: ["pkm_mode", "pkm_game", "name", "description", "skill", "players", "schedule", "language", "rules", "summary"],
+    OTHER: ["game_label", "name", "description", "skill", "players", "schedule", "language", "rules", "summary"],
   };
   return ["category", "game", ...((game && rest[game]) || [])];
 }
 
 export function CreatePartyWizard() {
   const [data, setData] = useState<WizardData>({
-    game: "", gameLabel: "", pokemonGame: "", pokemonMode: "", mediaKind: "ANIME", media: null, watchPace: "", name: "", description: "", skillLevel: "",
+    game: "", gameLabel: "", pokemonGame: "", pokemonMode: "", mediaKind: "ANIME", media: null, watchPace: "", weeklyDay: null, weeklyTime: "22:00", name: "", description: "", skillLevel: "",
     minPlayers: 2, maxPlayers: 4, language: "es",
     minecraftVersion: "", lolRoles: [], lolRankMin: "", lolRankMax: "",
     modded: false, modTags: [], modsNote: "", serverInfo: "",
@@ -103,6 +106,7 @@ export function CreatePartyWizard() {
   const formRef = useRef<HTMLFormElement>(null);
 
   const [category, setCategory] = useState<Category>("");
+  const [weekly, setWeekly] = useState(false);
   const steps = buildSteps(category, data.game);
   const currentStep = steps[step];
   const progress = steps.length > 1 ? (step / (steps.length - 1)) * 100 : 0;
@@ -126,6 +130,7 @@ export function CreatePartyWizard() {
     if (currentStep === "pkm_game" && !data.pokemonGame.trim()) { setError("Elige o escribe el juego."); return; }
     if (currentStep === "watch_search" && !data.media) { setError("Elige un título de la lista."); return; }
     if (currentStep === "name" && !data.name.trim()) { setError("El nombre es obligatorio."); return; }
+    if (currentStep === "schedule" && weekly && (data.weeklyDay === null || !/^([01]\d|2[0-3]):[0-5]\d$/.test(data.weeklyTime))) { setError("Elige el día y la hora de la quedada."); return; }
     if (currentStep === "skill" && !data.skillLevel) { setError("Selecciona un nivel."); return; }
     if (currentStep === "mc_version" && !data.minecraftVersion) { setError("Selecciona la versión."); return; }
 
@@ -603,7 +608,7 @@ export function CreatePartyWizard() {
               <div className="flex flex-col gap-2">
                 <label className="text-sm text-[var(--muted-foreground)]">Máximo</label>
                 <div className="flex gap-2 flex-wrap">
-                  {[2, 3, 4, 5, 6].map((n) => (
+                  {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                     <button
                       key={n}
                       type="button"
@@ -618,6 +623,49 @@ export function CreatePartyWizard() {
                 </div>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* SCHEDULE */}
+        {currentStep === "schedule" && (
+          <div className="flex flex-col gap-5">
+            <div>
+              <h2 className="text-2xl font-bold text-white">¿Quedáis a una hora fija?</h2>
+              <p className="text-sm text-[var(--muted-foreground)] mt-1">Con una quedada semanal la gente sabe cuándo conectarse y la party sale con cuenta atrás.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { v: false, title: "Sin horario fijo", desc: "Quedamos cuando podamos" },
+                { v: true, title: "Cada semana", desc: "Mismo día y hora" },
+              ].map((o) => (
+                <button key={o.title} type="button" onClick={() => { setWeekly(o.v); if (!o.v) set("weeklyDay", null); else if (data.weeklyDay === null) set("weeklyDay", 4); }}
+                  className={`wz-cat ${weekly === o.v ? "wz-cat--on" : ""}`}>
+                  <span className="font-bold text-white">{o.title}</span>
+                  <span className="text-xs text-[var(--muted-foreground)]">{o.desc}</span>
+                </button>
+              ))}
+            </div>
+            {weekly && (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <span className="text-sm text-[var(--muted-foreground)]">Día</span>
+                  <div className="grid grid-cols-7 gap-1.5">
+                    {WEEKDAY_ORDER.map((d) => (
+                      <button key={d} type="button" onClick={() => set("weeklyDay", d)} aria-pressed={data.weeklyDay === d}
+                        className={`h-11 rounded-lg text-sm font-semibold border transition-all ${data.weeklyDay === d ? "bg-orange-600 border-orange-600 text-white" : "bg-[var(--muted)] border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-white"}`}>
+                        {WEEKDAYS[d].slice(0, 2)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <label className="flex flex-col gap-2">
+                  <span className="text-sm text-[var(--muted-foreground)]">Hora (España)</span>
+                  <input type="time" step={900} value={data.weeklyTime} onChange={(e) => set("weeklyTime", e.target.value)}
+                    className="h-11 w-40 px-3 rounded-lg bg-[var(--muted)] border border-[var(--card-border)] text-white focus:outline-none focus:border-orange-500" />
+                </label>
+                {data.weeklyDay !== null && <p className="text-sm text-[var(--accent)]">Cada {WEEKDAYS[data.weeklyDay].toLowerCase()} a las {data.weeklyTime}</p>}
+              </div>
+            )}
           </div>
         )}
 
@@ -858,6 +906,8 @@ export function CreatePartyWizard() {
         <input name="mediaSource" value={data.media?.source ?? ""} readOnly />
         <input name="mediaExternalId" value={data.media?.externalId ?? ""} readOnly />
         <input name="watchPace" value={data.watchPace} readOnly />
+        <input name="weeklyDay" value={weekly && data.weeklyDay !== null ? String(data.weeklyDay) : ""} readOnly />
+        <input name="weeklyTime" value={weekly ? data.weeklyTime : ""} readOnly />
         <input name="description" value={data.description} readOnly />
         <input name="game" value={data.game} readOnly />
         <input name="skillLevel" value={data.skillLevel} readOnly />

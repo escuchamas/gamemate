@@ -444,3 +444,18 @@ a.swd-round:hover { color: #fff; }
 .discover-btn:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--accent) 24%, var(--card)); }
 .discover-btn:active { transform: scale(.96); }
 .discover-btn svg { color: var(--accent); }
+
+/* ─── Quedadas semanales y eventos oficiales ─────────────────────────────── */
+.party-sched { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; font-size: 0.75rem; color: var(--foreground); background: var(--muted); border: 1px solid var(--card-border); }
+.party-sched svg { color: var(--accent); }
+.party-sched-when { margin-left: auto; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.party-sched--official { background: color-mix(in srgb, #f97316 12%, var(--muted)); border-color: color-mix(in srgb, #f97316 45%, transparent); }
+.party-sched--official svg, .party-sched--official .party-sched-when { color: #fb923c; }
+.party-official { border-color: color-mix(in srgb, #f97316 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, #f97316 25%, transparent), 0 10px 30px rgba(249,115,22,.12); }
+.party-official-tag { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.6875rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 4px 12px rgba(249,115,22,.4); }
+.event-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(135deg, color-mix(in srgb, #f97316 18%, var(--card)), var(--card) 70%); border: 1px solid color-mix(in srgb, #f97316 45%, transparent); }
+.event-banner-ico { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, #f97316, #ea580c); flex-shrink: 0; }
+.event-live { display: inline-flex; align-items: center; gap: 6px; color: #4ade80; font-weight: 700; }
+.event-live::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: #4ade80; box-shadow: 0 0 0 0 rgba(74,222,128,.6); animation: event-pulse 1.6s infinite; }
+@keyframes event-pulse { 70% { box-shadow: 0 0 0 8px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+@media (prefers-reduced-motion: reduce) { .event-live::before { animation: none; } }
