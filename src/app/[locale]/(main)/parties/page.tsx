@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 const PARTY_SELECT = {
-  id: true, name: true, description: true, game: true, gameLabel: true,
+  id: true, name: true, description: true, game: true, gameLabel: true, pokemonGame: true, pokemonMode: true,
   skillLevel: true, status: true, maxPlayers: true, language: true,
   minecraftVersion: true, lolRoles: true, lolRankMin: true, lolRankMax: true,
   modded: true, createdAt: true,
@@ -64,7 +64,7 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
     ? [params.status as ValidStatus]
     : ["OPEN", "FULL", "IN_GAME"];
 
-  const gameFilter = (!isMine && params.game && ["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS", "OTHER"].includes(params.game))
+  const gameFilter = (!isMine && params.game && ["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS", "POKEMON", "OTHER"].includes(params.game))
     ? params.game : undefined;
   const skillFilter = (!isMine && params.skill && ["BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"].includes(params.skill))
     ? params.skill : undefined;
@@ -167,6 +167,8 @@ export default async function PartiesPage({ searchParams }: PartiesPageProps) {
               lolRankMax={party.lolRankMax}
               modded={party.modded}
               gameLabel={party.gameLabel}
+              pokemonGame={party.pokemonGame}
+              pokemonMode={party.pokemonMode}
               creatorName={party.creator.name}
               creatorImage={party.creator.image}
               createdAt={party.createdAt}

@@ -10,8 +10,7 @@ import {
   LANGUAGE_FLAG,
   MINECRAFT_VERSION_LABELS,
   LOL_ROLE_LABELS,
-  LOL_RANK_LABELS,
-} from "@/lib/constants";
+  LOL_RANK_LABELS, POKEMON_MODE_LABELS } from "@/lib/constants";
 import { formatRelativeTime } from "@/lib/utils";
 import type { Game, SkillLevel, PartyStatus } from "@/generated/prisma/client";
 
@@ -37,6 +36,8 @@ interface PartyCardProps {
   lolRankMax?: string | null;
   modded: boolean;
   gameLabel?: string | null;
+  pokemonGame?: string | null;
+  pokemonMode?: string | null;
   creatorName: string | null;
   creatorImage?: string | null;
   createdAt: Date;
@@ -65,6 +66,8 @@ export function PartyCard({
   lolRankMax,
   modded,
   gameLabel,
+  pokemonGame,
+  pokemonMode,
   creatorName,
   creatorImage,
   createdAt,
@@ -122,7 +125,8 @@ export function PartyCard({
           {/* Tags */}
           <div className="flex flex-wrap gap-1.5">
             <Badge variant="primary">{SKILL_LABELS[skillLevel]}</Badge>
-            <Badge variant="default">{game === "OTHER" && gameLabel ? gameLabel : GAME_LABELS[game]}</Badge>
+            <Badge variant="default">{game === "OTHER" && gameLabel ? gameLabel : game === "POKEMON" && pokemonGame ? `Pokémon ${pokemonGame}` : GAME_LABELS[game]}</Badge>
+            {pokemonMode && <Badge variant="default">{POKEMON_MODE_LABELS[pokemonMode]?.split(" (")[0]}</Badge>}
             <Badge variant="default">{LANGUAGE_FLAG[language] ?? language.toUpperCase()}</Badge>
             {minecraftVersion && <Badge variant="default">{MINECRAFT_VERSION_LABELS[minecraftVersion]}</Badge>}
             {lolRoles && lolRoles.length > 0 && lolRoles.map((r) => (

@@ -1,11 +1,11 @@
 # GameMate
 
-> GameMate (https://gamemate.es) es una web gratuita para encontrar compañeros de juego de tu nivel en español. Tiene parties de Minecraft, League of Legends y Project Zomboid con normas claras, un sistema de reputación entre jugadores y un tablón de servidores en español con votos de la comunidad.
+> GameMate (https://gamemate.es) es una web gratuita para encontrar compañeros de juego de tu nivel en español. Tiene parties de Minecraft, League of Legends, Project Zomboid y retos de Pokémon (Dualocke, Soul Link) con normas claras, un sistema de reputación entre jugadores y un tablón de servidores en español con votos de la comunidad.
 
 - **URL:** https://gamemate.es
 - **Idiomas:** español (principal) e inglés
 - **Precio:** gratis para los jugadores, sin anuncios ni suscripciones. Se mantiene con donaciones voluntarias.
-- **Juegos:** Minecraft, League of Legends, Project Zomboid
+- **Juegos:** Minecraft, League of Legends, Project Zomboid, Pokémon (Dualocke, Soul Link, Nuzlocke en grupo)
 - **Público:** jugadores hispanohablantes que buscan grupo estable de su mismo nivel
 
 ## Páginas principales
@@ -14,6 +14,9 @@
 - [Compañeros de Minecraft en español](https://gamemate.es/es/minecraft): parties de survival, hardcore, SMP y modpacks (Java y Bedrock)
 - [Duo y equipo para League of Legends](https://gamemate.es/es/league-of-legends): duo para ranked, premade 5v5, Clash y ARAM, filtrado por rango y rol
 - [Compañeros de Project Zomboid](https://gamemate.es/es/project-zomboid): roleplay, PvE, hardcore y servidores hispanos
+- [Dualocke y Soul Link de Pokémon](https://gamemate.es/es/pokemon): busca compañero para retos Nuzlocke en pareja o en grupo
+- [Buscar duo en LoL](https://gamemate.es/es/league-of-legends/buscar-duo): guía y parties de duo para ranked
+- [Guías](https://gamemate.es/es/guias): jugar Minecraft y Project Zomboid con amigos, encontrar gente para jugar online
 - [Tablón de servidores en español](https://gamemate.es/es/servers): servidores de Minecraft y Project Zomboid ordenados por votos diarios de los jugadores
 - [Publicar un servidor gratis](https://gamemate.es/es/publicar-servidor): para administradores que quieren darse a conocer
 

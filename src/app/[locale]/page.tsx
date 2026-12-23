@@ -49,6 +49,7 @@ const GAMES = [
   { key: "minecraft", href: "/minecraft", img: "/games/biome-minecraft.webp", title: "Minecraft" },
   { key: "lol", href: "/league-of-legends", img: "/games/lol.jpg", title: "League of Legends" },
   { key: "pz", href: "/project-zomboid", img: "/games/PZ.jpg", title: "Project Zomboid" },
+  { key: "pokemon", href: "/pokemon", img: "/games/pokemon.jpg", title: "Pokémon" },
 ] as const;
 
 // Generada por adelantado y renovada cada 5 minutos (la sala de espera muestra una party real).

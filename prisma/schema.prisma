@@ -130,6 +130,7 @@ enum Game {
   MINECRAFT
   PROJECT_ZOMBOID
   LEAGUE_OF_LEGENDS
+  POKEMON
   OTHER
 }
 
@@ -243,6 +244,8 @@ model Party {
   serverInfo       String?
   currentMilestone String?     // ID del hito de progreso (ej: "IRON_AGE", "WEEK_1")
   gameLabel        String?     // Solo cuando game = OTHER
+  pokemonGame      String?     // Solo POKEMON: juego o romhack (ej: "Esmeralda", "Radical Red")
+  pokemonMode      String?     // Solo POKEMON: DUALOCKE, SOUL_LINK, NUZLOCKE_COOP, RACE
   creatorId        String
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt

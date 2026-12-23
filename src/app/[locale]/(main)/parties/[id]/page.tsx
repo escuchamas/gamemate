@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { Metadata } from "next";
 import { localeAlternates, NOINDEX } from "@/lib/seo";
-import { GAME_LABELS as GL, SKILL_LABELS as SL } from "@/lib/constants";
+import { GAME_LABELS as GL, SKILL_LABELS as SL, POKEMON_MODE_LABELS } from "@/lib/constants";
 
 export async function generateMetadata({
   params,
@@ -14,7 +14,7 @@ export async function generateMetadata({
   const party = await prisma.party.findUnique({
     where: { id },
     select: {
-      name: true, description: true, game: true, skillLevel: true, maxPlayers: true, status: true,
+      name: true, description: true, game: true, skillLevel: true, maxPlayers: true, status: true, pokemonGame: true, pokemonMode: true,
       creator: { select: { email: true } },
     },
   });
@@ -23,7 +23,9 @@ export async function generateMetadata({
   const indexable = party.status !== "CLOSED" && !party.creator.email?.endsWith("@gamemate-demo.fake");
 
   const isEs = locale === "es";
-  const gameLabel = GL[party.game as keyof typeof GL] ?? party.game;
+  const gameLabel = party.game === "POKEMON" && party.pokemonMode
+    ? `${POKEMON_MODE_LABELS[party.pokemonMode]?.split(" (")[0] ?? "Pokémon"} de Pokémon${party.pokemonGame ? ` ${party.pokemonGame}` : ""}`
+    : GL[party.game as keyof typeof GL] ?? party.game;
   const skillLabel = SL[party.skillLevel as keyof typeof SL] ?? party.skillLevel;
   const title = isEs
     ? `${party.name} – Party de ${gameLabel}`
@@ -177,7 +179,7 @@ export default async function PartyPage({ params }: PartyPageProps) {
               <div>
                 <h1 className="text-xl font-bold text-white">{party.name}</h1>
                 <p className="text-sm text-[var(--muted-foreground)]">
-                  {GAME_LABELS[party.game]} · {SKILL_LABELS[party.skillLevel]}
+                  {party.game === "POKEMON" && party.pokemonGame ? `Pokémon ${party.pokemonGame}` : GAME_LABELS[party.game]} · {SKILL_LABELS[party.skillLevel]}
                 </p>
               </div>
             </div>
@@ -197,6 +199,9 @@ export default async function PartyPage({ params }: PartyPageProps) {
               👥 {party.members.length}/{party.maxPlayers}
             </Badge>
             <Badge variant="default">{LANGUAGE_FLAG[party.language] ?? party.language.toUpperCase()}</Badge>
+            {party.pokemonMode && (
+              <Badge variant="default">{POKEMON_MODE_LABELS[party.pokemonMode]?.split(" (")[0] ?? party.pokemonMode}</Badge>
+            )}
             {party.modded && (
               <Badge variant="accent">{t("modded")}</Badge>
             )}

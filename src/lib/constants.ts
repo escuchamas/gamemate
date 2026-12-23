@@ -2,6 +2,7 @@ export const GAME_LABELS = {
   MINECRAFT: "Minecraft",
   PROJECT_ZOMBOID: "Project Zomboid",
   LEAGUE_OF_LEGENDS: "League of Legends",
+  POKEMON: "Pokémon",
   OTHER: "Otro juego",
 } as const;
 
@@ -9,6 +10,7 @@ export const GAME_ICONS = {
   MINECRAFT: "⛏️",
   PROJECT_ZOMBOID: "🧟",
   LEAGUE_OF_LEGENDS: "⚔️",
+  POKEMON: "🔴",
   OTHER: "🎮",
 } as const;
 
@@ -63,6 +65,12 @@ export const LOL_RANK_LABELS: Record<string, string> = {
 };
 
 export const SKILL_CRITERIA = {
+  POKEMON: {
+    BEGINNER: "Es tu primer Nuzlocke o Dualocke: conoces el juego, pero aún pierdes muchos Pokémon.",
+    INTERMEDIATE: "Has terminado algún Nuzlocke en juegos oficiales y conoces tablas de tipos y estadísticas.",
+    ADVANCED: "Terminas Nuzlockes con frecuencia, calculas daños y planificas los combates contra líderes.",
+    EXPERT: "Hardcore Nuzlocke, romhacks difíciles (Radical Red, Emerald Kaizo…) y reglas estrictas sin problema.",
+  },
   OTHER: {
     BEGINNER: "Llevo poco tiempo, aún aprendo las mecánicas básicas del juego",
     INTERMEDIATE: "Conozco lo fundamental y me defiendo con soltura",
@@ -90,6 +98,7 @@ export const SKILL_CRITERIA = {
 } as const;
 
 export const POPULAR_MODPACKS = {
+  POKEMON: [] as string[],
   OTHER: [] as string[],
   MINECRAFT: [
     "RLCraft",
@@ -151,6 +160,18 @@ export const RULE_CATEGORY_LABELS = {
 
 // Reglas predeterminadas por juego y categoría
 export const DEFAULT_RULES = {
+  POKEMON: [
+    { category: "BEHAVIOR" as const, text: "Tratar a todos con respeto, también cuando muere un Pokémon", isRequired: true },
+    { category: "GAMEPLAY" as const, text: "Solo se captura el primer Pokémon de cada ruta", isRequired: true },
+    { category: "GAMEPLAY" as const, text: "Si un Pokémon se debilita, se considera muerto y no se vuelve a usar", isRequired: true },
+    { category: "GAMEPLAY" as const, text: "Los Pokémon van vinculados: si muere el de uno, muere también su pareja", isRequired: false },
+    { category: "GAMEPLAY" as const, text: "Hay que poner mote a todas las capturas", isRequired: false },
+    { category: "GAMEPLAY" as const, text: "Cláusula de duplicados: si ya tienes esa especie, puedes repetir la captura", isRequired: false },
+    { category: "GAMEPLAY" as const, text: "Sin objetos curativos en combate", isRequired: false },
+    { category: "GAMEPLAY" as const, text: "Tope de nivel: no superar el nivel del as del próximo líder", isRequired: false },
+    { category: "COMMUNICATION" as const, text: "Avanzar al mismo ritmo y avisar antes de cada líder de gimnasio", isRequired: false },
+    { category: "COMMUNICATION" as const, text: "Compartir capturas y muertes en el chat de la party", isRequired: false },
+  ],
   OTHER: [
     { category: "BEHAVIOR" as const, text: "Tratar a todos los jugadores con respeto", isRequired: true },
     { category: "BEHAVIOR" as const, text: "Cero toxicidad — ni insultos ni actitudes negativas", isRequired: true },
@@ -304,6 +325,19 @@ export const DEFAULT_RULES = {
 
 // Etiquetas de jugador por juego
 export const PLAYER_TAGS = {
+  POKEMON: [
+    "Dualocke",
+    "Soul Link",
+    "Nuzlocke cooperativo",
+    "Carrera",
+    "Hardcore Nuzlocke",
+    "Romhack",
+    "Juego oficial",
+    "Con voz",
+    "Directo / stream",
+    "Principiantes bienvenidos",
+    "Fines de semana",
+  ],
   OTHER: [
     "Cooperativo",
     "Competitivo",
@@ -509,6 +543,7 @@ export const LANGUAGE_FLAG: Record<string, string> = {
 
 // IDs de hitos de progreso por juego (las labels están en i18n)
 export const GAME_MILESTONES = {
+  POKEMON: ["START", "BADGE_2", "BADGE_4", "BADGE_6", "BADGE_8", "ELITE_FOUR", "CHAMPION"],
   OTHER: [] as string[],
   MINECRAFT: [
     "START",
@@ -539,3 +574,27 @@ export const GAME_MILESTONES = {
     "NEW_RANK",
   ],
 } as const;
+
+// Pokémon: modalidades de party y juegos sugeridos (se puede escribir otro)
+export const POKEMON_MODE_LABELS: Record<string, string> = {
+  DUALOCKE: "Dualocke (cada uno su partida, mismas reglas)",
+  SOUL_LINK: "Soul Link (capturas vinculadas por parejas)",
+  NUZLOCKE_COOP: "Nuzlocke cooperativo (una partida, decisiones juntos)",
+  RACE: "Carrera (a ver quién llega antes a la Liga)",
+};
+
+export const POKEMON_GAMES = [
+  "Rojo Fuego / Verde Hoja",
+  "Esmeralda",
+  "Platino",
+  "Oro HeartGold / Plata SoulSilver",
+  "Negro 2 / Blanco 2",
+  "X / Y",
+  "Rubí Omega / Zafiro Alfa",
+  "Sol / Luna",
+  "Espada / Escudo",
+  "Escarlata / Púrpura",
+  "Radical Red (romhack)",
+  "Emerald Kaizo (romhack)",
+  "Renegade Platinum (romhack)",
+] as const;

@@ -20,6 +20,7 @@ const spanishRoutes: { path: string; priority: number; freq: Freq }[] = [
   { path: "/league-of-legends", priority: 0.9, freq: "daily" },
   { path: "/project-zomboid", priority: 0.9, freq: "daily" },
   { path: "/league-of-legends/buscar-duo", priority: 0.9, freq: "daily" },
+  { path: "/pokemon", priority: 0.9, freq: "daily" },
   { path: "/guias", priority: 0.7, freq: "weekly" },
   { path: "/servers", priority: 0.8, freq: "daily" },
   { path: "/publicar-servidor", priority: 0.8, freq: "monthly" },

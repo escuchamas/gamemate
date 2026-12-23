@@ -179,7 +179,7 @@ export default async function ProfilePage({
               <p className="text-xs text-[var(--muted-foreground)]">
                 Solo necesitas completar el perfil de un juego cuando intentes unirte a una party de ese juego.
               </p>
-              {(["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS"] as const).map((game) => {
+              {(["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS", "POKEMON"] as const).map((game) => {
                 const existing = u.gameProfiles.find((p) => p.game === game);
                 return (
                   <GameProfileAccordion

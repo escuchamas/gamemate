@@ -6,6 +6,8 @@ import {
   SKILL_CRITERIA,
   POPULAR_MODPACKS,
   MINECRAFT_VERSION_LABELS,
+  POKEMON_MODE_LABELS,
+  POKEMON_GAMES,
   LOL_ROLE_LABELS,
   LOL_RANK_LABELS,
   DEFAULT_RULES,
@@ -13,12 +15,14 @@ import {
   LANGUAGES,
 } from "@/lib/constants";
 
-type Game = "MINECRAFT" | "PROJECT_ZOMBOID" | "LEAGUE_OF_LEGENDS" | "OTHER";
+type Game = "MINECRAFT" | "PROJECT_ZOMBOID" | "LEAGUE_OF_LEGENDS" | "POKEMON" | "OTHER";
 type SkillLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "EXPERT";
 
 interface WizardData {
   game: Game | "";
   gameLabel: string;
+  pokemonGame: string;
+  pokemonMode: string;
   name: string;
   description: string;
   skillLevel: SkillLevel | "";
@@ -40,6 +44,7 @@ const GAME_OPTIONS = [
   { value: "MINECRAFT" as Game, label: "Minecraft", emoji: "⛏️", desc: "Survival, creativo, modpacks..." },
   { value: "PROJECT_ZOMBOID" as Game, label: "Project Zomboid", emoji: "🧟", desc: "Supervivencia cooperativa" },
   { value: "LEAGUE_OF_LEGENDS" as Game, label: "League of Legends", emoji: "⚔️", desc: "Ranked, normal, ARAM..." },
+  { value: "POKEMON" as Game, label: "Pokémon", emoji: "🔴", desc: "Dualocke, Soul Link, Nuzlocke en grupo..." },
   { value: "OTHER" as Game, label: "Otro juego", emoji: "🎮", desc: "Valheim, Deep Rock, Phasmophobia..." },
 ];
 
@@ -55,13 +60,14 @@ function buildSteps(game: Game | ""): string[] {
   if (game === "MINECRAFT") return ["game", "name", "description", "mc_version", "skill", "players", "language", "mods", "rules", "summary"];
   if (game === "PROJECT_ZOMBOID") return ["game", "name", "description", "skill", "players", "language", "mods", "rules", "summary"];
   if (game === "LEAGUE_OF_LEGENDS") return ["game", "name", "description", "lol_roles", "lol_ranks", "skill", "players", "language", "rules", "summary"];
+  if (game === "POKEMON") return ["game", "pkm_mode", "pkm_game", "name", "description", "skill", "players", "language", "rules", "summary"];
   if (game === "OTHER") return ["game", "game_label", "name", "description", "skill", "players", "language", "rules", "summary"];
   return ["game"];
 }
 
 export function CreatePartyWizard() {
   const [data, setData] = useState<WizardData>({
-    game: "", gameLabel: "", name: "", description: "", skillLevel: "",
+    game: "", gameLabel: "", pokemonGame: "", pokemonMode: "", name: "", description: "", skillLevel: "",
     minPlayers: 2, maxPlayers: 4, language: "es",
     minecraftVersion: "", lolRoles: [], lolRankMin: "", lolRankMax: "",
     modded: false, modTags: [], modsNote: "", serverInfo: "",
@@ -92,6 +98,8 @@ export function CreatePartyWizard() {
     // Validation per step
     if (currentStep === "game" && !data.game) { setError("Selecciona un juego para continuar."); return; }
     if (currentStep === "game_label" && !data.gameLabel.trim()) { setError("Escribe el nombre del juego."); return; }
+    if (currentStep === "pkm_mode" && !data.pokemonMode) { setError("Elige una modalidad."); return; }
+    if (currentStep === "pkm_game" && !data.pokemonGame.trim()) { setError("Elige o escribe el juego."); return; }
     if (currentStep === "name" && !data.name.trim()) { setError("El nombre es obligatorio."); return; }
     if (currentStep === "skill" && !data.skillLevel) { setError("Selecciona un nivel."); return; }
     if (currentStep === "mc_version" && !data.minecraftVersion) { setError("Selecciona la versión."); return; }
@@ -201,6 +209,67 @@ export function CreatePartyWizard() {
               onKeyDown={(e) => e.key === "Enter" && next()}
               placeholder="Ej: Valheim, Deep Rock Galactic, Phasmophobia..."
               autoFocus
+              maxLength={60}
+              className="w-full px-4 py-3 rounded-xl bg-[var(--muted)] border border-[var(--card-border)] text-white placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-orange-500 text-base"
+            />
+          </div>
+        )}
+
+        {/* POKÉMON: MODALIDAD */}
+        {currentStep === "pkm_mode" && (
+          <div className="flex flex-col gap-5">
+            <div>
+              <h2 className="text-2xl font-bold text-white">¿Qué tipo de reto?</h2>
+              <p className="text-sm text-[var(--muted-foreground)] mt-1">Las reglas de cada uno se ajustan en el paso de normas.</p>
+            </div>
+            <div className="flex flex-col gap-3">
+              {Object.entries(POKEMON_MODE_LABELS).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => { setData((d) => ({ ...d, pokemonMode: value, maxPlayers: value === "NUZLOCKE_COOP" ? 4 : 2 })); go("forward"); }}
+                  className={`p-4 rounded-xl border text-left transition-all ${
+                    data.pokemonMode === value
+                      ? "bg-orange-600/15 border-orange-500 text-white"
+                      : "bg-[var(--card)] border-[var(--card-border)] hover:border-orange-500/40 text-white"
+                  }`}
+                >
+                  <span className="font-medium">{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* POKÉMON: JUEGO */}
+        {currentStep === "pkm_game" && (
+          <div className="flex flex-col gap-5">
+            <div>
+              <h2 className="text-2xl font-bold text-white">¿A qué juego?</h2>
+              <p className="text-sm text-[var(--muted-foreground)] mt-1">Elige uno o escribe otro (también romhacks).</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {POKEMON_GAMES.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => set("pokemonGame", g)}
+                  className={`px-3 py-1.5 rounded-full border text-sm transition-all ${
+                    data.pokemonGame === g
+                      ? "bg-orange-600/15 border-orange-500 text-white"
+                      : "bg-[var(--card)] border-[var(--card-border)] hover:border-orange-500/40 text-white"
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={data.pokemonGame}
+              onChange={(e) => set("pokemonGame", e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && next()}
+              placeholder="Otro: Unbound, Infinite Fusion, Leyendas Arceus…"
               maxLength={60}
               className="w-full px-4 py-3 rounded-xl bg-[var(--muted)] border border-[var(--card-border)] text-white placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-orange-500 text-base"
             />
@@ -557,6 +626,11 @@ export function CreatePartyWizard() {
                   {data.game === "OTHER" && data.gameLabel && (
                     <p className="text-xs text-[var(--muted-foreground)]">{data.gameLabel}</p>
                   )}
+                  {data.game === "POKEMON" && (
+                    <p className="text-xs text-[var(--muted-foreground)]">
+                      {POKEMON_MODE_LABELS[data.pokemonMode]?.split(" (")[0]} · {data.pokemonGame}
+                    </p>
+                  )}
                 </div>
               </div>
               {data.description && <p className="text-[var(--muted-foreground)] text-xs">{data.description}</p>}
@@ -631,6 +705,8 @@ export function CreatePartyWizard() {
       <form ref={formRef} action={createPartyWizardAction} className="hidden">
         <input name="name" value={data.name} readOnly />
         <input name="gameLabel" value={data.gameLabel} readOnly />
+        <input name="pokemonGame" value={data.pokemonGame} readOnly />
+        <input name="pokemonMode" value={data.pokemonMode} readOnly />
         <input name="description" value={data.description} readOnly />
         <input name="game" value={data.game} readOnly />
         <input name="skillLevel" value={data.skillLevel} readOnly />

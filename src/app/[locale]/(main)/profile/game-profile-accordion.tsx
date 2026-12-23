@@ -4,7 +4,7 @@ import { useState } from "react";
 import { GameProfileWizard } from "./game-profile-wizard";
 import { GAME_ICONS, GAME_LABELS } from "@/lib/constants";
 
-type Game = "MINECRAFT" | "PROJECT_ZOMBOID" | "LEAGUE_OF_LEGENDS";
+type Game = "MINECRAFT" | "PROJECT_ZOMBOID" | "LEAGUE_OF_LEGENDS" | "POKEMON";
 
 interface Props {
   game: Game;

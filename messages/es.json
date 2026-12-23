@@ -254,6 +254,15 @@
       "FORTIFIED": "🛡️ Base bien protegida",
       "MONTH_1": "📅 Mes 1 superado",
       "LATE_GAME": "🏆 Supervivientes veteranos"
+    },
+    "POKEMON": {
+      "START": "🎒 Recién salidos del pueblo",
+      "BADGE_2": "🥈 2 medallas",
+      "BADGE_4": "🏅 4 medallas",
+      "BADGE_6": "🎖️ 6 medallas",
+      "BADGE_8": "🏆 8 medallas — rumbo a la Liga",
+      "ELITE_FOUR": "⚔️ Alto Mando",
+      "CHAMPION": "👑 ¡Campeones!"
     }
   },
   "skill": {
@@ -266,6 +275,7 @@
     "MINECRAFT": "Minecraft",
     "PROJECT_ZOMBOID": "Project Zomboid",
     "LEAGUE_OF_LEGENDS": "League of Legends",
+    "POKEMON": "Pokémon",
     "OTHER": "Otro juego"
   },
   "footer": {
@@ -334,7 +344,8 @@
       "minecraft": "Survival, hardcore, SMP y modpacks. Java o Bedrock.",
       "lol": "Duo para ranked, premade 5v5, Clash o ARAM con gente de tu elo.",
       "pz": "Roleplay, PvE, hardcore y servidores en español.",
-      "cta": "Buscar compañeros de {game}"
+      "cta": "Buscar compañeros de {game}",
+      "pokemon": "Dualocke, Soul Link y Nuzlocke en grupo: busca con quién hacer el reto."
     },
     "serversNote": "¿Tienes un servidor de Minecraft o Project Zomboid?",
     "serversNoteLink": "Publícalo gratis en el tablón"

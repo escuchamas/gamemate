@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-const GAME_VALUES = ["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS", "OTHER"] as const;
+const GAME_VALUES = ["MINECRAFT", "PROJECT_ZOMBOID", "LEAGUE_OF_LEGENDS", "POKEMON", "OTHER"] as const;
 const GAME_EMOJIS: Record<string, string> = {
   MINECRAFT: "⛏️",
   PROJECT_ZOMBOID: "🧟",
