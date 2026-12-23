@@ -78,6 +78,7 @@ import { RatePlayerButton } from "./rate-player-button";
 import type { PartyStatus } from "@/generated/prisma/client";
 import { GameIcon } from "@/components/game-icon";
 import { CalendarClock, CalendarPlus } from "lucide-react";
+import { VoiceRoom } from "@/components/party/voice-room";
 import { isValidSchedule, nextSession, relativeSession, googleCalendarUrl, WEEKDAYS } from "@/lib/schedule";
 import { isOfficialHost } from "@/lib/admin";
 import { SITE_URL } from "@/lib/seo";
@@ -349,6 +350,9 @@ export default async function PartyPage({ params }: PartyPageProps) {
             {t("requiredLegend")} &nbsp;·&nbsp; {t("optionalLegend")}
           </p>
         </div>
+
+        {/* Voz (solo miembros; party no cerrada) */}
+        {isMember && session && party.status !== "CLOSED" && !!process.env.LIVEKIT_URL && <VoiceRoom partyId={party.id} />}
 
         {/* Chat */}
         {isMember && session && (
