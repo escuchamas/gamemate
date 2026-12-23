@@ -4,7 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { getInitials } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 import {
-  GAME_ICONS,
   GAME_LABELS,
   SKILL_LABELS,
 } from "@/lib/constants";

@@ -8,6 +8,8 @@ import { JsonLd, faqJsonLd } from "@/components/json-ld";
 import { GameGuide, GUIDES } from "@/components/game-guide";
 import { localeAlternates } from "@/lib/seo";
 import { GameHero } from "@/components/game-hero";
+import { FeatureIcon } from "@/components/ui/feature-icon";
+import { Skull, Lock, Server } from "lucide-react";
 
 export const metadata: Metadata = {
   alternates: localeAlternates("es", "/project-zomboid", { esOnly: true }),
@@ -120,12 +122,12 @@ export default async function ProjectZomboidPage({ params }: { params: Promise<{
           <h2 className="text-xl font-bold text-white mb-4">¿Por qué usar GameMate para PZ?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { emoji: "🧟", title: "Todos los estilos", desc: "Roleplay, hardcore, vanilla, mods, PvE, PvP. Encuentra exactamente el tipo de run que buscas." },
-              { emoji: "🔒", title: "Comunidad fiable", desc: "Sin gente que abandona al segundo día. Las valoraciones penalizan la falta de compromiso." },
-              { emoji: "🖥️", title: "Servidores reales", desc: "Además de parties, encuentra servidores permanentes hispanohablantes verificados." },
+              { icon: Skull, tone: "orange" as const, title: "Todos los estilos", desc: "Roleplay, hardcore, vanilla, mods, PvE, PvP. Encuentra exactamente el tipo de run que buscas." },
+              { icon: Lock, tone: "mint" as const, title: "Comunidad fiable", desc: "Sin gente que abandona al segundo día. Las valoraciones penalizan la falta de compromiso." },
+              { icon: Server, tone: "orange" as const, title: "Servidores reales", desc: "Además de parties, encuentra servidores permanentes hispanohablantes verificados." },
             ].map((item) => (
               <div key={item.title} className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">
-                <div className="text-2xl mb-2">{item.emoji}</div>
+                <div className="mb-3"><FeatureIcon icon={item.icon} tone={item.tone} /></div>
                 <h3 className="font-semibold text-white text-sm mb-1">{item.title}</h3>
                 <p className="text-xs text-[var(--muted-foreground)]">{item.desc}</p>
               </div>

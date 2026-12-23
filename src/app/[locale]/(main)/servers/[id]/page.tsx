@@ -3,11 +3,12 @@ import { auth } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
-import { GAME_LABELS, GAME_ICONS } from "@/lib/constants";
+import { GAME_LABELS } from "@/lib/constants";
 import { VoteButton } from "./vote-button";
 import type { Game } from "@/generated/prisma/client";
 import type { Metadata } from "next";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { GameIcon } from "@/components/game-icon";
 
 const GAME_COVERS: Partial<Record<Game, string>> = {
   MINECRAFT: "/games/biome-minecraft.webp",
@@ -92,7 +93,7 @@ export default async function ServerDetailPage({ params }: Props) {
               {cover ? (
                 <img src={cover} alt={GAME_LABELS[server.game as Game]} className="h-8 w-14 object-cover rounded flex-shrink-0" />
               ) : (
-                <span className="text-2xl">{GAME_ICONS[server.game as Game]}</span>
+                <GameIcon game={server.game} size="md" />
               )}
               <Badge variant="default">{GAME_LABELS[server.game as Game]}</Badge>
               {server.modded && <Badge variant="accent">Mods</Badge>}

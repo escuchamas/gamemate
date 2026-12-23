@@ -17,6 +17,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Portadas de series y anime (parties de «ver juntos»)
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "s4.anilist.co" },
+      { protocol: "https", hostname: "static.tvmaze.com" },
+    ],
+  },
   // Patrocinio retirado (dic. 2026): la URL antigua manda a la portada
   async redirects() {
     return [{ source: "/:locale(es|en)/sponsorship", destination: "/:locale", permanent: true }];

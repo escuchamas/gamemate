@@ -21,7 +21,7 @@ model User {
   phoneVerified   Boolean   @default(false)
   bio             String?
   country         String?
-  language        String    @default("es")   // idioma preferido de la UI
+  language        String    @default("es") // idioma preferido de la UI
   spokenLangs     String[]  @default(["es"]) // idiomas que habla (matchmaking)
   reputation      Float     @default(5.0)
   reputationCount Int       @default(0)
@@ -29,47 +29,47 @@ model User {
   banned          Boolean   @default(false)
   banReason       String?
   needsOnboarding Boolean   @default(false)
-  emailOptOut     Boolean   @default(false)   // baja de los emails automáticos (no afecta a los transaccionales)
-  lastSeenAt      DateTime?                   // última visita con sesión (para emails de reenganche)
+  emailOptOut     Boolean   @default(false) // baja de los emails automáticos (no afecta a los transaccionales)
+  lastSeenAt      DateTime? // última visita con sesión (para emails de reenganche)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  accounts         Account[]
-  sessions         Session[]
-  gameProfiles     GameProfile[]
-  partiesCreated   Party[]            @relation("PartyCreator")
-  partyMembers     PartyMember[]
-  reportsGiven     Report[]           @relation("Reporter")
-  reportsReceived  Report[]           @relation("Reported")
-  phoneTokens      PhoneVerification[]
-  ratingsGiven          Rating[]             @relation("Rater")
-  ratingsReceived       Rating[]             @relation("Rated")
-  messages              Message[]
-  badges                UserBadge[]
-  badgeVotesGiven       BadgeVote[]          @relation("BadgeVoter")
-  badgeVotesReceived    BadgeVote[]          @relation("BadgeTarget")
-  portfolioSubmissions  PortfolioSubmission[]
-  marketplaceListings   MarketplaceListing[]
-  marketplaceContacts   MarketplaceContact[]
-  bugReports            BugReport[]
-  joinRequests          PartyJoinRequest[]
-  emailVerifications    EmailVerification[]
-  friendsSent           Friendship[]         @relation("FriendshipSender")
-  friendsReceived       Friendship[]         @relation("FriendshipReceiver")
-  directMessagesSent    DirectMessage[]      @relation("DMSender")
-  directMessagesReceived DirectMessage[]     @relation("DMReceiver")
-  gamerProfile          GamerProfile?
-  suggestions           Suggestion[]
-  suggestionVotes       SuggestionVote[]
-  joinRequestVotes      JoinRequestVote[]
-  kickProposalsReceived PartyKickProposal[] @relation("KickTarget")
-  kickProposalsInitiated PartyKickProposal[] @relation("KickInitiator")
-  kickVotes             KickVoteRecord[]
-  passwordResetTokens   PasswordResetToken[]
-  notifications         Notification[]
-  gameServers           GameServer[]
-  serverVotes           ServerVote[]
-  emailLogs             EmailLog[]
+  accounts               Account[]
+  sessions               Session[]
+  gameProfiles           GameProfile[]
+  partiesCreated         Party[]               @relation("PartyCreator")
+  partyMembers           PartyMember[]
+  reportsGiven           Report[]              @relation("Reporter")
+  reportsReceived        Report[]              @relation("Reported")
+  phoneTokens            PhoneVerification[]
+  ratingsGiven           Rating[]              @relation("Rater")
+  ratingsReceived        Rating[]              @relation("Rated")
+  messages               Message[]
+  badges                 UserBadge[]
+  badgeVotesGiven        BadgeVote[]           @relation("BadgeVoter")
+  badgeVotesReceived     BadgeVote[]           @relation("BadgeTarget")
+  portfolioSubmissions   PortfolioSubmission[]
+  marketplaceListings    MarketplaceListing[]
+  marketplaceContacts    MarketplaceContact[]
+  bugReports             BugReport[]
+  joinRequests           PartyJoinRequest[]
+  emailVerifications     EmailVerification[]
+  friendsSent            Friendship[]          @relation("FriendshipSender")
+  friendsReceived        Friendship[]          @relation("FriendshipReceiver")
+  directMessagesSent     DirectMessage[]       @relation("DMSender")
+  directMessagesReceived DirectMessage[]       @relation("DMReceiver")
+  gamerProfile           GamerProfile?
+  suggestions            Suggestion[]
+  suggestionVotes        SuggestionVote[]
+  joinRequestVotes       JoinRequestVote[]
+  kickProposalsReceived  PartyKickProposal[]   @relation("KickTarget")
+  kickProposalsInitiated PartyKickProposal[]   @relation("KickInitiator")
+  kickVotes              KickVoteRecord[]
+  passwordResetTokens    PasswordResetToken[]
+  notifications          Notification[]
+  gameServers            GameServer[]
+  serverVotes            ServerVote[]
+  emailLogs              EmailLog[]
 }
 
 model Account {
@@ -111,15 +111,15 @@ model VerificationToken {
 // ─── PERFIL GAMER ─────────────────────────────────────────────────────────────
 
 model GamerProfile {
-  id              String   @id @default(cuid())
-  userId          String   @unique
-  gamesPlaying    String[] // Juegos que juega actualmente
-  gamesWanted     String[] // Juegos que quiere probar
-  weeklyHours     Int?     // Horas semanales de juego
-  schedule        String[] // morning, afternoon, evening, night, weekends
-  gameCategories  String[] // FPS, RPG, Survival, etc.
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  gamesPlaying   String[] // Juegos que juega actualmente
+  gamesWanted    String[] // Juegos que quiere probar
+  weeklyHours    Int? // Horas semanales de juego
+  schedule       String[] // morning, afternoon, evening, night, weekends
+  gameCategories String[] // FPS, RPG, Survival, etc.
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -131,6 +131,7 @@ enum Game {
   PROJECT_ZOMBOID
   LEAGUE_OF_LEGENDS
   POKEMON
+  WATCH
   OTHER
 }
 
@@ -198,7 +199,7 @@ model GameProfile {
   pzStyle        PZStyle?
   lolRole        LoLRole?
   lolRank        LoLRank?
-  tags           String[]        // Lo que busca/ofrece el jugador
+  tags           String[] // Lo que busca/ofrece el jugador
   notes          String?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
@@ -223,34 +224,37 @@ enum MemberRole {
 }
 
 model Party {
-  id          String      @id @default(cuid())
-  name        String
-  description String?
-  game        Game
-  status      PartyStatus @default(OPEN)
-  minPlayers  Int         @default(2)
-  maxPlayers  Int         @default(4)
-  minAge      Int?
-  maxAge      Int?
-  skillLevel  SkillLevel
-  language    String      @default("es")
+  id               String            @id @default(cuid())
+  name             String
+  description      String?
+  game             Game
+  status           PartyStatus       @default(OPEN)
+  minPlayers       Int               @default(2)
+  maxPlayers       Int               @default(4)
+  minAge           Int?
+  maxAge           Int?
+  skillLevel       SkillLevel
+  language         String            @default("es")
   minecraftVersion MinecraftVersion? // Solo para juego MINECRAFT
-  lolRoles         String[]    @default([]) // Roles buscados (TOP, JUNGLE, etc.) — solo para LOL
-  lolRankMin       LoLRank?    // Rango mínimo requerido
-  lolRankMax       LoLRank?    // Rango máximo requerido
-  modded           Boolean     @default(false)
-  modTags          String[]    @default([]) // Tags de mods específicos (ej: "Create", "Fabric", "RLCraft")
+  lolRoles         String[]          @default([]) // Roles buscados (TOP, JUNGLE, etc.) — solo para LOL
+  lolRankMin       LoLRank? // Rango mínimo requerido
+  lolRankMax       LoLRank? // Rango máximo requerido
+  modded           Boolean           @default(false)
+  modTags          String[]          @default([]) // Tags de mods específicos (ej: "Create", "Fabric", "RLCraft")
   modsNote         String?
   serverInfo       String?
-  currentMilestone String?     // ID del hito de progreso (ej: "IRON_AGE", "WEEK_1")
-  gameLabel        String?     // Solo cuando game = OTHER
-  pokemonGame      String?     // Solo POKEMON: juego o romhack (ej: "Esmeralda", "Radical Red")
-  pokemonMode      String?     // Solo POKEMON: DUALOCKE, SOUL_LINK, NUZLOCKE_COOP, RACE
+  currentMilestone String? // ID del hito de progreso (ej: "IRON_AGE", "WEEK_1")
+  gameLabel        String? // Solo cuando game = OTHER
+  pokemonGame      String? // Solo POKEMON: juego o romhack (ej: "Esmeralda", "Radical Red")
+  pokemonMode      String? // Solo POKEMON: DUALOCKE, SOUL_LINK, NUZLOCKE_COOP, RACE
+  mediaId          String? // Solo WATCH: la serie o anime que se ve (MediaTitle)
+  watchPace        String? // Solo WATCH: ritmo acordado (ej: "2 capítulos por semana")
   creatorId        String
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
   creator       User                @relation("PartyCreator", fields: [creatorId], references: [id])
+  media         MediaTitle?         @relation(fields: [mediaId], references: [id])
   members       PartyMember[]
   rules         PartyRule[]
   messages      Message[]
@@ -293,9 +297,9 @@ model PartyRule {
 // El primer miembro en aceptar es el líder. Luego todos los miembros deben aceptar.
 
 enum JoinRequestStatus {
-  PENDING   // Esperando votos
-  APPROVED  // Todos votaron a favor
-  REJECTED  // Alguien rechazó (o líder rechazó)
+  PENDING // Esperando votos
+  APPROVED // Todos votaron a favor
+  REJECTED // Alguien rechazó (o líder rechazó)
   CANCELLED // El solicitante canceló
 }
 
@@ -308,9 +312,9 @@ model PartyJoinRequest {
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 
-  party   Party                @relation(fields: [partyId], references: [id], onDelete: Cascade)
-  user    User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  votes   JoinRequestVote[]
+  party Party             @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  user  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  votes JoinRequestVote[]
 
   @@unique([partyId, userId]) // un usuario solo puede tener una solicitud activa por party
 }
@@ -348,10 +352,10 @@ model PartyKickProposal {
   status      KickProposalStatus @default(PENDING)
   createdAt   DateTime           @default(now())
 
-  votingDeadline DateTime         // 3 días para votar — pasados, se cuenta como "sí"
+  votingDeadline DateTime // 3 días para votar — pasados, se cuenta como "sí"
 
   party     Party            @relation(fields: [partyId], references: [id], onDelete: Cascade)
-  target    User             @relation("KickTarget",    fields: [targetId],    references: [id], onDelete: Cascade)
+  target    User             @relation("KickTarget", fields: [targetId], references: [id], onDelete: Cascade)
   initiator User             @relation("KickInitiator", fields: [initiatorId], references: [id], onDelete: Cascade)
   votes     KickVoteRecord[]
 
@@ -443,19 +447,19 @@ model Rating {
 
 enum BadgeType {
   // Minecraft — verificados por comunidad (100 votos)
-  BUILDER_PRO       // Construye cosas increíbles
-  REDSTONE_MASTER   // Domina el redstone
-  EXPLORER          // Conoce cada bioma y dimensión
+  BUILDER_PRO // Construye cosas increíbles
+  REDSTONE_MASTER // Domina el redstone
+  EXPLORER // Conoce cada bioma y dimensión
   // Minecraft — verificado por STAFF + portfolio (único)
-  ARCHITECT         // Arquitecto profesional — verificado por staff con portfolio
+  ARCHITECT // Arquitecto profesional — verificado por staff con portfolio
   // Project Zomboid — verificados por comunidad (100 votos)
-  TRUE_SURVIVOR     // Superviviente de largo plazo de verdad
-  MECHANIC_EXPERT   // Domina la mecánica de vehículos
-  FARMER            // El rey de la granja zomboid
+  TRUE_SURVIVOR // Superviviente de largo plazo de verdad
+  MECHANIC_EXPERT // Domina la mecánica de vehículos
+  FARMER // El rey de la granja zomboid
   // Universales — verificados por comunidad
-  TEAM_PLAYER       // Siempre colabora con el equipo
-  MENTOR            // Explica y ayuda sin spoilers
-  CHILL_VIBES       // Jugador 0 tóxico, pura buena onda
+  TEAM_PLAYER // Siempre colabora con el equipo
+  MENTOR // Explica y ayuda sin spoilers
+  CHILL_VIBES // Jugador 0 tóxico, pura buena onda
 }
 
 model UserBadge {
@@ -477,8 +481,8 @@ model BadgeVote {
   badge     BadgeType
   createdAt DateTime  @default(now())
 
-  voter  User       @relation("BadgeVoter", fields: [voterId], references: [id], onDelete: Cascade)
-  target User       @relation("BadgeTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  voter        User       @relation("BadgeVoter", fields: [voterId], references: [id], onDelete: Cascade)
+  target       User       @relation("BadgeTarget", fields: [targetId], references: [id], onDelete: Cascade)
   badge_record UserBadge? @relation(fields: [targetId, badge], references: [userId, badge])
 
   @@unique([voterId, targetId, badge])
@@ -541,19 +545,19 @@ model PasswordResetToken {
 
 // Pago único de 19.99€ para la revisión. Solo se empieza la revisión tras el pago.
 model PortfolioSubmission {
-  id               String          @id @default(cuid())
-  userId           String
-  description      String
-  projectUrls      String[]        // Links a videos/screenshots/mapas
-  toolsUsed        String[]        // Ej: WorldEdit, Litematica, Java vanilla
-  status           PortfolioStatus @default(PENDING_PAYMENT)
-  staffNotes       String?
-  reviewedAt       DateTime?
+  id            String          @id @default(cuid())
+  userId        String
+  description   String
+  projectUrls   String[] // Links a videos/screenshots/mapas
+  toolsUsed     String[] // Ej: WorldEdit, Litematica, Java vanilla
+  status        PortfolioStatus @default(PENDING_PAYMENT)
+  staffNotes    String?
+  reviewedAt    DateTime?
   // Pago — se integra con Stripe más adelante
-  paymentStatus    PaymentStatus   @default(UNPAID)
-  paymentId        String?         // Stripe payment intent ID
-  paidAt           DateTime?
-  createdAt        DateTime        @default(now())
+  paymentStatus PaymentStatus   @default(UNPAID)
+  paymentId     String? // Stripe payment intent ID
+  paidAt        DateTime?
+  createdAt     DateTime        @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -565,30 +569,30 @@ enum PaymentStatus {
 }
 
 enum PortfolioStatus {
-  PENDING_PAYMENT   // Esperando pago de 19.99€
-  PENDING           // Pago recibido, en cola de revisión
-  IN_REVIEW         // Staff revisando
-  APPROVED          // Badge ARCHITECT concedido
-  REJECTED          // No cumple los estándares
-  NEEDS_MORE_INFO   // Staff pide más info/fotos
+  PENDING_PAYMENT // Esperando pago de 19.99€
+  PENDING // Pago recibido, en cola de revisión
+  IN_REVIEW // Staff revisando
+  APPROVED // Badge ARCHITECT concedido
+  REJECTED // No cumple los estándares
+  NEEDS_MORE_INFO // Staff pide más info/fotos
 }
 
 // ─── MARKETPLACE ─────────────────────────────────────────────────────────────
 // Plataforma para contratar constructores y programadores de Minecraft
 
 enum MarketplaceCategory {
-  MAP           // Mapa personalizado
-  MOD           // Modificación Java/Bedrock
-  PLUGIN        // Plugin para servidor
-  BUILD         // Construcción in-game
-  TEXTURE_PACK  // Pack de texturas
-  DATAPACK      // Datapack vanilla
+  MAP // Mapa personalizado
+  MOD // Modificación Java/Bedrock
+  PLUGIN // Plugin para servidor
+  BUILD // Construcción in-game
+  TEXTURE_PACK // Pack de texturas
+  DATAPACK // Datapack vanilla
   OTHER
 }
 
 enum ListingType {
-  OFFER         // El profesional ofrece un servicio
-  REQUEST       // El usuario solicita un servicio
+  OFFER // El profesional ofrece un servicio
+  REQUEST // El usuario solicita un servicio
 }
 
 enum ListingStatus {
@@ -606,25 +610,25 @@ model MarketplaceListing {
   category     MarketplaceCategory
   title        String
   description  String
-  budgetMin    Int?                // Euros
-  budgetMax    Int?                // Euros
+  budgetMin    Int? // Euros
+  budgetMax    Int? // Euros
   deadline     DateTime?
   status       ListingStatus       @default(OPEN)
   tags         String[]
-  portfolioUrl String?             // Para los que ofrecen
+  portfolioUrl String? // Para los que ofrecen
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 
-  user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   contacts MarketplaceContact[]
 }
 
 model MarketplaceContact {
-  id          String   @id @default(cuid())
-  listingId   String
-  userId      String
-  message     String
-  createdAt   DateTime @default(now())
+  id        String   @id @default(cuid())
+  listingId String
+  userId    String
+  message   String
+  createdAt DateTime @default(now())
 
   listing MarketplaceListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
   user    User               @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -649,21 +653,21 @@ model Friendship {
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
 
-  sender   User @relation("FriendshipSender",   fields: [senderId],   references: [id], onDelete: Cascade)
+  sender   User @relation("FriendshipSender", fields: [senderId], references: [id], onDelete: Cascade)
   receiver User @relation("FriendshipReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
 
   @@unique([senderId, receiverId])
 }
 
 model DirectMessage {
-  id          String   @id @default(cuid())
-  senderId    String
-  receiverId  String
-  content     String   @db.VarChar(1000)
-  read        Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  id         String   @id @default(cuid())
+  senderId   String
+  receiverId String
+  content    String   @db.VarChar(1000)
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
 
-  sender   User @relation("DMSender",   fields: [senderId],   references: [id], onDelete: Cascade)
+  sender   User @relation("DMSender", fields: [senderId], references: [id], onDelete: Cascade)
   receiver User @relation("DMReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
 }
 
@@ -734,10 +738,10 @@ model SuggestionVote {
 // ─── BUG REPORTS (plataforma) ─────────────────────────────────────────────────
 
 enum BugSeverity {
-  LOW       // Algo molesto pero no bloquea
-  MEDIUM    // Dificulta el uso normal
-  HIGH      // Bloquea una función importante
-  CRITICAL  // La plataforma no funciona
+  LOW // Algo molesto pero no bloquea
+  MEDIUM // Dificulta el uso normal
+  HIGH // Bloquea una función importante
+  CRITICAL // La plataforma no funciona
 }
 
 enum BugStatus {
@@ -750,11 +754,11 @@ enum BugStatus {
 
 model BugReport {
   id          String      @id @default(cuid())
-  userId      String?     // Puede ser anónimo
+  userId      String? // Puede ser anónimo
   title       String
   description String
-  steps       String?     // Pasos para reproducir
-  url         String?     // URL donde ocurrió
+  steps       String? // Pasos para reproducir
+  url         String? // URL donde ocurrió
   severity    BugSeverity @default(MEDIUM)
   status      BugStatus   @default(OPEN)
   staffNotes  String?
@@ -762,6 +766,28 @@ model BugReport {
   updatedAt   DateTime    @updatedAt
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+// ─── SERIES Y ANIME (parties de «ver juntos») ─────────────────────────────────
+// Solo se guardan los títulos que usa alguna party (no es un espejo del catálogo).
+// Fuentes: AniList (anime) y TVmaze (series, CC BY-SA). Se crean desde el servidor
+// con los datos de la fuente, nunca con lo que manda el navegador.
+
+model MediaTitle {
+  id         String   @id @default(cuid())
+  source     String // "anilist" | "tvmaze"
+  externalId String
+  kind       String // "ANIME" | "SERIES"
+  title      String
+  titleAlt   String? // romaji / título original
+  posterUrl  String?
+  year       Int?
+  episodes   Int?
+  seasons    Int?
+  syncedAt   DateTime @default(now())
+  parties    Party[]
+
+  @@unique([source, externalId])
 }
 
 // ─── TABLÓN DE SERVIDORES ─────────────────────────────────────────────────────
@@ -792,7 +818,7 @@ model ServerVote {
   id        String   @id @default(cuid())
   serverId  String
   userId    String
-  date      String   // "YYYY-MM-DD" huso horario español — unicidad diaria
+  date      String // "YYYY-MM-DD" huso horario español — unicidad diaria
   createdAt DateTime @default(now())
 
   server GameServer @relation(fields: [serverId], references: [id], onDelete: Cascade)
@@ -803,11 +829,11 @@ model ServerVote {
 
 // Registro de emails automáticos enviados (evita duplicados y alimenta el informe semanal)
 model EmailLog {
-  id     String   @id @default(cuid())
-  userId String?
-  type     String    // flow1 | flow2 | flow3 | monthly | admin_report
-  template String?   // welcome | comeback | nudge | highlights
-  resendId String?   // id del email en Resend (para consultar aperturas)
+  id       String    @id @default(cuid())
+  userId   String?
+  type     String // flow1 | flow2 | flow3 | monthly | admin_report
+  template String? // welcome | comeback | nudge | highlights
+  resendId String? // id del email en Resend (para consultar aperturas)
   openedAt DateTime? // primera apertura o clic detectados
   sentAt   DateTime  @default(now())
 

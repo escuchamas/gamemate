@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/navigation";
 import { closePartyAdminAction } from "@/actions/admin";
-import { GAME_ICONS, GAME_LABELS } from "@/lib/constants";
+import { GAME_LABELS } from "@/lib/constants";
 import { DeletePartyButton } from "./delete-party-button";
+import { GameIcon } from "@/components/game-icon";
 
 export default async function AdminPartiesPage({
   searchParams,
@@ -88,7 +89,7 @@ export default async function AdminPartiesPage({
                   : "bg-[var(--card)] border-[var(--card-border)]"
               }`}
             >
-              <span className="text-2xl flex-shrink-0">{GAME_ICONS[party.game]}</span>
+              <GameIcon game={party.game} size="md" />
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-1">

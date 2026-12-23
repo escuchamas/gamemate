@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { GameProfileWizard } from "./game-profile-wizard";
-import { GAME_ICONS, GAME_LABELS } from "@/lib/constants";
+import { GAME_LABELS } from "@/lib/constants";
+import { GameIcon } from "@/components/game-icon";
 
 type Game = "MINECRAFT" | "PROJECT_ZOMBOID" | "LEAGUE_OF_LEGENDS" | "POKEMON";
 
@@ -27,7 +28,7 @@ export function GameProfileAccordion({ game, existing, initialOpen = false, edit
         className="w-full flex items-center justify-between gap-3 p-5 text-left"
       >
         <div className="flex items-center gap-3">
-          <span className="text-xl">{GAME_ICONS[game]}</span>
+          <GameIcon game={game} size="sm" />
           <div>
             <p className="font-medium text-white">
               {existing ? editLabel : createLabel} {GAME_LABELS[game]}

@@ -263,6 +263,14 @@
       "BADGE_8": "🏆 8 badges — off to the League",
       "ELITE_FOUR": "⚔️ Elite Four",
       "CHAMPION": "👑 Champions!"
+    },
+    "WATCH": {
+      "START": "🍿 About to start",
+      "QUARTER": "▶️ First quarter",
+      "HALF": "⏯️ Halfway",
+      "THREE_QUARTERS": "🔥 Final stretch",
+      "FINALE": "😱 Season finale",
+      "DONE": "🏁 Finished!"
     }
   },
   "skill": {
@@ -276,6 +284,7 @@
     "PROJECT_ZOMBOID": "Project Zomboid",
     "LEAGUE_OF_LEGENDS": "League of Legends",
     "POKEMON": "Pokémon",
+    "WATCH": "Watch series & anime",
     "OTHER": "Other"
   },
   "footer": {
@@ -301,7 +310,7 @@
     "signupFree": "Sign up for free",
     "hero": {
       "title": "Find people at your level to play with",
-      "lead": "Minecraft, League of Legends and Project Zomboid parties with clear rules from minute one. No pros spoiling everything, no teammates vanishing after two weeks.",
+      "lead": "Minecraft, LoL, Project Zomboid and Pokémon Dualocke parties, plus anime watch groups, with clear rules from minute one. No pros spoiling everything, no teammates vanishing after two weeks.",
       "servers": "Browse servers",
       "fine": "Free, no ads, no subscriptions."
     },
@@ -345,7 +354,9 @@
       "lol": "Ranked duo, 5v5 premades, Clash or ARAM with people at your elo.",
       "pz": "Roleplay, PvE, hardcore and Spanish-speaking servers.",
       "cta": "Find {game} teammates",
-      "pokemon": "Dualocke, Soul Link and group Nuzlocke challenges."
+      "pokemon": "Dualocke, Soul Link and group Nuzlocke challenges.",
+      "watch": "Watch series and anime together and talk about every episode.",
+      "ctaWatch": "Find people to watch with"
     },
     "serversNote": "Run a Minecraft or Project Zomboid server?",
     "serversNoteLink": "List it on the board for free"

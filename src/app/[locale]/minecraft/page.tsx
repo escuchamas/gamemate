@@ -8,6 +8,8 @@ import { JsonLd, faqJsonLd } from "@/components/json-ld";
 import { GameGuide, GUIDES } from "@/components/game-guide";
 import { localeAlternates } from "@/lib/seo";
 import { GameHero } from "@/components/game-hero";
+import { FeatureIcon } from "@/components/ui/feature-icon";
+import { Star, Target, ClipboardList } from "lucide-react";
 
 export const metadata: Metadata = {
   alternates: localeAlternates("es", "/minecraft", { esOnly: true }),
@@ -132,12 +134,12 @@ export default async function MinecraftPage({ params }: { params: Promise<{ loca
           <h2 className="text-xl font-bold text-white mb-4">¿Por qué usar GameMate para Minecraft?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { emoji: "⭐", title: "Reputación verificada", desc: "Cada jugador tiene valoraciones reales de partidas anteriores. Sin sorpresas." },
-              { emoji: "🎯", title: "Filtro por nivel", desc: "Principiante, intermedio, avanzado o experto. Encuentras gente a tu altura." },
-              { emoji: "📋", title: "Normas claras", desc: "Cada party tiene reglas definidas: vanilla, mods, horarios, estilo de juego." },
+              { icon: Star, tone: "orange" as const, title: "Reputación verificada", desc: "Cada jugador tiene valoraciones reales de partidas anteriores. Sin sorpresas." },
+              { icon: Target, tone: "mint" as const, title: "Filtro por nivel", desc: "Principiante, intermedio, avanzado o experto. Encuentras gente a tu altura." },
+              { icon: ClipboardList, tone: "orange" as const, title: "Normas claras", desc: "Cada party tiene reglas definidas: vanilla, mods, horarios, estilo de juego." },
             ].map((item) => (
               <div key={item.title} className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">
-                <div className="text-2xl mb-2">{item.emoji}</div>
+                <div className="mb-3"><FeatureIcon icon={item.icon} tone={item.tone} /></div>
                 <h3 className="font-semibold text-white text-sm mb-1">{item.title}</h3>
                 <p className="text-xs text-[var(--muted-foreground)]">{item.desc}</p>
               </div>
