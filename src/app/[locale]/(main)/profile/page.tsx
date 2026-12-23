@@ -16,6 +16,9 @@ import { AgeEditor } from "./age-editor";
 import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { NOINDEX } from "@/lib/seo";
+import { MyGames } from "@/components/profile/my-games";
+import { PlayPreferences } from "@/components/profile/play-preferences";
+import { ProfileCompletion } from "@/components/profile/profile-completion";
 
 // Página privada o de acceso: fuera de Google
 export const metadata: Metadata = { title: "Mi perfil", robots: NOINDEX };
@@ -37,6 +40,8 @@ export default async function ProfilePage({
     where: { id: userId },
     include: {
       gameProfiles: true,
+      gamerProfile: { select: { voicePref: true, goal: true, overallLevel: true } },
+      userGames: { orderBy: { createdAt: "asc" }, include: { game: { select: { id: true, name: true, coverImageId: true, year: true } } } },
       ratingsReceived: {
         orderBy: { createdAt: "desc" },
         take: 10,
@@ -70,6 +75,14 @@ export default async function ProfilePage({
       : null;
 
   const defaultTab = gameParam ? "games" : "profile";
+  const gp = u.gamerProfile;
+  const myGames = u.userGames.map((ug) => ug.game);
+  const steps = [
+    { label: "Verifica tu email", done: !!u.emailVerified, href: "/verify-email" },
+    { label: "Añade una foto", done: !!u.image, href: "/profile#perfil" },
+    { label: "Elige tus juegos", done: myGames.length > 0, href: "/profile#mis-juegos" },
+    { label: "Di cómo juegas", done: !!(gp?.voicePref && gp?.goal && gp?.overallLevel), href: "/profile#como-juegas" },
+  ];
 
   return (
     <div className="max-w-3xl mx-auto flex flex-col gap-6">
@@ -85,8 +98,10 @@ export default async function ProfilePage({
         </div>
       )}
 
+      <ProfileCompletion steps={steps} />
+
       {/* Profile header */}
-      <div className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-6">
+      <div id="perfil" className="scroll-mt-24 rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-6">
         <div className="flex items-center gap-4">
           <ProfileImageUpload currentImage={u.image} name={u.name} />
           <div className="flex-1">
@@ -117,6 +132,10 @@ export default async function ProfilePage({
         slots={{
           profile: (
             <div className="flex flex-col gap-4">
+              <div id="mis-juegos" className="scroll-mt-24"><MyGames initial={myGames} /></div>
+              <div id="como-juegas" className="scroll-mt-24">
+                <PlayPreferences voicePref={gp?.voicePref ?? null} goal={gp?.goal ?? null} overallLevel={gp?.overallLevel ?? null} />
+              </div>
               {/* Reputation breakdown */}
               {avgByCriteria && (
                 <div className="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5">

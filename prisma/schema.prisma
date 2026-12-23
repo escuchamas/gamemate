@@ -71,6 +71,7 @@ model User {
   serverVotes            ServerVote[]
   fanGames               FanGame[]
   fanGameVotes           FanGameVote[]
+  userGames              UserGame[]
   emailLogs              EmailLog[]
 }
 
@@ -120,6 +121,9 @@ model GamerProfile {
   weeklyHours    Int? // Horas semanales de juego
   schedule       String[] // morning, afternoon, evening, night, weekends
   gameCategories String[] // FPS, RPG, Survival, etc.
+  voicePref      String? // REQUIRED | PREFERRED | NO_VOICE | ANY
+  goal           String? // TRYHARD | CASUAL | LEARNING | SOCIAL
+  overallLevel   Int? // 1 Principiante · 2 Intermedio · 3 Avanzado · 4 Experto
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -903,4 +907,31 @@ model FanGameVote {
   user User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([gameId, userId, date])
+}
+
+// ─── Catálogo de juegos (IGDB) ──────────────────────────────────────────────
+// Copia local solo de los juegos que alguien ha añadido a su perfil, para no
+// depender de IGDB al pintar perfiles. Datos: IGDB.com (atribución visible).
+model CatalogGame {
+  id           String     @id @default(cuid())
+  igdbId       Int        @unique
+  name         String     @db.VarChar(200)
+  coverImageId String?    @db.VarChar(40)
+  year         Int?
+  genres       String[]
+  syncedAt     DateTime   @default(now())
+  players      UserGame[]
+}
+
+model UserGame {
+  id        String   @id @default(cuid())
+  userId    String
+  gameId    String
+  createdAt DateTime @default(now())
+
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game CatalogGame @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId])
+  @@index([gameId])
 }
