@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, X, BookOpen, Server } from "lucide-react";
+import { ChevronDown, Menu, X, BookOpen, Server, Sparkles } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { GameIcon } from "@/components/game-icon";
 
@@ -53,6 +53,7 @@ export function PublicNav({ guidesLabel, loginLabel, signupLabel }: { guidesLabe
           )}
         </div>
         <Link href="/ver-series-y-anime" className="home-link">Ver series y anime</Link>
+        <Link href="/juegos-fanmade" className="home-link">Juegos fanmade</Link>
         <Link href="/guias" className="home-link">{guidesLabel}</Link>
       </nav>
 
@@ -71,6 +72,7 @@ export function PublicNav({ guidesLabel, loginLabel, signupLabel }: { guidesLabe
           ))}
           <p className="pnav-sheet-label">Más</p>
           <Link href="/ver-series-y-anime" className="pnav-item"><GameIcon game="WATCH" size="md" /><span className="pnav-item-title">Ver series y anime</span></Link>
+          <Link href="/juegos-fanmade" className="pnav-item pnav-item--small"><Sparkles className="w-4 h-4 text-[var(--accent)]" aria-hidden /> Juegos fanmade e indie</Link>
           <Link href="/guias" className="pnav-item pnav-item--small"><BookOpen className="w-4 h-4 text-[var(--accent)]" aria-hidden /> {guidesLabel}</Link>
           <Link href="/servers" className="pnav-item pnav-item--small"><Server className="w-4 h-4 text-[var(--accent)]" aria-hidden /> Servidores en español</Link>
           <div className="pnav-sheet-actions">
