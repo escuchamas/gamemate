@@ -666,3 +666,25 @@ a.side-row:hover, .side-row--friend:hover { background: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .disc-strip, .disc-strip::after, .disc-strip-card { animation: none !important; } }
 .disc-strip-text { position: relative; z-index: 2; text-shadow: 0 1px 8px rgba(20,12,34,.8); }
 .disc-strip-fan { z-index: 1; }
+
+/* ─── Niveles y logros ──────────────────────────────────────────────────── */
+.lvl-ring { position: relative; display: inline-block; flex-shrink: 0; }
+.lvl-ring-svg { position: absolute; inset: 0; }
+.lvl-ring-in { position: absolute; display: grid; place-items: center; border-radius: 999px; overflow: hidden; }
+.lvl-ring-in > * { width: 100% !important; height: 100% !important; }
+.lvl-ring-n { position: absolute; right: -4px; bottom: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center;
+  font-size: .6875rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #ec4899, #8b5cf6); border: 2px solid var(--card); }
+.lvl-chip { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; font-size: .625rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+.lvl-card { border-radius: 16px; padding: 18px; border: 1px solid color-mix(in srgb, #8b5cf6 30%, var(--card-border)); background: linear-gradient(160deg, #24183d 0%, var(--card) 65%); display: flex; flex-direction: column; gap: 8px; }
+.lvl-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+.lvl-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f97316, #ec4899, #8b5cf6); animation: lvl-fill 1s .2s cubic-bezier(.3,.8,.3,1) both; }
+@keyframes lvl-fill { from { width: 0; } }
+.lvl-how summary { cursor: pointer; font-size: .75rem; color: var(--accent); margin-top: 4px; }
+.lvl-ach { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 12px; background: var(--muted); border: 1px solid var(--card-border); opacity: .55; }
+.lvl-ach--on { opacity: 1; border-color: color-mix(in srgb, #ec4899 45%, var(--card-border)); background: color-mix(in srgb, #ec4899 10%, var(--muted)); }
+.lvl-ach-ico { flex: 0 0 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--card); color: var(--muted-foreground); }
+.lvl-ach--on .lvl-ach-ico { background: linear-gradient(135deg, #f97316, #ec4899); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .lvl-bar span { animation: none; } }
+.side-me { display: flex; align-items: center; gap: 12px; transition: border-color .15s; }
+.side-me:hover { border-color: color-mix(in srgb, #8b5cf6 50%, var(--card-border)); }
+.lvl-bar--sm { display: block; height: 5px; }

@@ -63,6 +63,8 @@ import {
 import { formatDate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { PlayStyleChips } from "@/components/profile/play-style-chips";
+import { LevelChip } from "@/components/profile/level-ring";
+import { getXp } from "@/lib/xp";
 import { Link } from "@/i18n/navigation";
 import { igdbCover } from "@/lib/catalog";
 import { getTranslations } from "next-intl/server";
@@ -126,6 +128,7 @@ export default async function PartyPage({ params }: PartyPageProps) {
   });
 
   if (!party) notFound();
+  const xpBy = await getXp(party.members.map((m) => m.user.id));
 
   // Auto-resolve expired kick proposals (silence = yes after 3 days)
   await resolveExpiredKickProposalsAction(id);
@@ -435,9 +438,9 @@ export default async function PartyPage({ params }: PartyPageProps) {
                     <Link href={`/players/${member.user.id}`} className="block text-sm font-medium text-white truncate hover:text-orange-300 transition-colors">
                       {member.user.name}
                     </Link>
-                    <p className="text-xs text-[var(--muted-foreground)]">
-                      @{member.user.username ?? "—"} · ⭐{" "}
-                      {member.user.reputation.toFixed(1)}
+                    <p className="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+                      {xpBy.get(member.user.id) && <LevelChip level={xpBy.get(member.user.id)!.level} />}
+                      @{member.user.username ?? "—"} · <span className="text-yellow-400" aria-hidden>★</span>{member.user.reputation.toFixed(1)}
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <PlayStyleChips size="sm" voicePref={member.user.gamerProfile?.voicePref} goal={member.user.gamerProfile?.goal} overallLevel={member.user.gamerProfile?.overallLevel} />
