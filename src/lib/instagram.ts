@@ -5,6 +5,7 @@
 const GRAPH = "https://graph.facebook.com/v23.0";
 // Portfolio de Meta que tiene la app y comparte la cuenta (ver memoria del proyecto)
 const BUSINESS_ID = "151377934557615";
+const IG_ACCOUNT_ID = "17841432028003920";
 
 export class IgError extends Error {}
 
@@ -34,7 +35,11 @@ type Paged<T> = { data: T[] };
 /** Id de la cuenta de Instagram. IG_USER_ID si existe; si no, se busca en las cuentas que ve el bot. */
 let cachedIgId: string | null = null;
 export async function igUserId(): Promise<string> {
-  if (process.env.IG_USER_ID) return process.env.IG_USER_ID;
+  // Id de @gamemate.es (no es secreto); IG_USER_ID permite cambiarlo sin tocar código
+  return process.env.IG_USER_ID || IG_ACCOUNT_ID;
+}
+
+export async function discoverIgUserId(): Promise<string> {
   if (cachedIgId) return cachedIgId;
   const tries: (() => Promise<string | undefined>)[] = [
     async () => (await graph<Paged<{ id: string; username?: string }>>(`${BUSINESS_ID}/instagram_accounts`, { fields: "id,username" })).data.find((a) => a.username === "gamemate.es")?.id,
