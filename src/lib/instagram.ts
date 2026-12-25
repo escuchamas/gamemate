@@ -134,3 +134,9 @@ export async function getComments(mediaId: string): Promise<IgComment[]> {
 export async function replyToComment(commentId: string, message: string): Promise<void> {
   await graph(`${commentId}/replies`, { message }, { method: "POST" });
 }
+
+/** Respuesta privada (DM) a quien comentó: solo una por comentario y en los 7 días siguientes. */
+export async function privateReply(commentId: string, text: string): Promise<void> {
+  const id = await igUserId();
+  await graph(`${id}/messages`, { recipient: JSON.stringify({ comment_id: commentId }), message: JSON.stringify({ text }) }, { method: "POST" });
+}
