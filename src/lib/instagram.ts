@@ -40,6 +40,13 @@ export async function igUserId(): Promise<string> {
     async () => (await graph<Paged<{ id: string; username?: string }>>(`${BUSINESS_ID}/instagram_accounts`, { fields: "id,username" })).data.find((a) => a.username === "gamemate.es")?.id,
     async () => (await graph<Paged<{ id: string; username?: string }>>(`${BUSINESS_ID}/owned_instagram_accounts`, { fields: "id,username" })).data[0]?.id,
     async () => (await graph<Paged<{ instagram_business_account?: { id: string } }>>("me/accounts", { fields: "instagram_business_account" })).data.find((p) => p.instagram_business_account)?.instagram_business_account?.id,
+    // Portfolios que ve el bot y sus cuentas de Instagram (propias o compartidas por un socio)
+    async () => {
+      const bs = await graph<Paged<{ id: string; instagram_accounts?: Paged<{ id: string; username?: string }>; owned_instagram_accounts?: Paged<{ id: string; username?: string }> }>>(
+        "me/businesses", { fields: "id,instagram_accounts{id,username},owned_instagram_accounts{id,username}" });
+      const all = bs.data.flatMap((b) => [...(b.instagram_accounts?.data ?? []), ...(b.owned_instagram_accounts?.data ?? [])]);
+      return (all.find((a) => a.username === "gamemate.es") ?? all[0])?.id;
+    },
   ];
   const errors: string[] = [];
   for (const t of tries) {
@@ -50,7 +57,13 @@ export async function igUserId(): Promise<string> {
       errors.push(e instanceof Error ? e.message : String(e));
     }
   }
-  throw new IgError(`No encuentro la cuenta de Instagram del bot. ${errors.join(" · ")}`);
+  // Diagnóstico: qué permisos tiene el token (sin mostrar el token)
+  let perms = "";
+  try {
+    const p = await graph<Paged<{ permission: string; status: string }>>("me/permissions");
+    perms = ` Permisos del token: ${p.data.filter((x) => x.status === "granted").map((x) => x.permission).join(", ") || "ninguno"}.`;
+  } catch { /* sin diagnóstico */ }
+  throw new IgError(`No encuentro la cuenta de Instagram del bot.${perms} ${errors.join(" · ")}`);
 }
 
 export type IgAccount = { id: string; username: string; followers_count?: number; media_count?: number; profile_picture_url?: string };
