@@ -12,6 +12,7 @@ const TABS: { href: string; label: string; exact?: boolean; need: "owner" | "sta
   { href: "/admin/reports", label: "Reportes", need: "staff" },
   { href: "/admin/juegos", label: "Juegos fanmade", need: "owner" },
   { href: "/admin/destacados", label: "Destacados", need: "featured" },
+  { href: "/admin/instagram", label: "Instagram", need: "owner" },
   { href: "/admin/equipo", label: "Equipo", need: "owner" },
   { href: "/admin/registro", label: "Registro", need: "owner" },
 ];
